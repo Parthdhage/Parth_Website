@@ -46,35 +46,128 @@ let scrollPending = false;
 function updateProgress() { const available = document.documentElement.scrollHeight - innerHeight; document.querySelector('.reading-progress').style.transform = `scaleX(${available > 0 ? scrollY / available : 0})`; scrollPending = false; }
 addEventListener('scroll', () => { if (!scrollPending) { scrollPending = true; requestAnimationFrame(updateProgress); } }, { passive: true });
 addEventListener('resize', updateProgress); updateProgress();
-// The workbench switches between actual project material and a working calculator.
-const benchContent = {
-  vehicle: ['TEAM VARCAS / eBAJA', 'I worked on the electrical system. This is the vehicle around it.', 'TEAM VEHICLE RENDER'],
-  circuit: ['PROTEUS / CATIA / EMBEDDED C', 'From system layout to simulated control logic.', 'ELECTRICAL SYSTEMS'],
-  calculator: ['PYTHON / AXLEMETRY', 'Move the inputs. See the calculation. Open the full app.', 'INTERACTIVE CALCULATION']
-};
-document.querySelectorAll('[data-bench]').forEach(button => button.addEventListener('click', () => {
-  const selected = button.dataset.bench;
-  document.querySelectorAll('[data-bench]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-  document.querySelectorAll('.stage-view').forEach(view => { view.hidden = view.id !== 'view-' + selected; });
-  document.querySelector('#stage-discipline').textContent = benchContent[selected][0];
-  document.querySelector('#stage-caption').textContent = benchContent[selected][1];
-  document.querySelector('#stage-source').textContent = benchContent[selected][2];
-}));
-const torqueInput = document.querySelector('#demo-torque');
-const rpmInput = document.querySelector('#demo-rpm');
-function updatePower() {
-  const torque = Number(torqueInput.value), rpm = Number(rpmInput.value);
-  document.querySelector('#torque-value').textContent = torque + ' N·m';
-  document.querySelector('#rpm-value').textContent = rpm + ' rpm';
-  document.querySelector('#power-value').textContent = (2 * Math.PI * torque * rpm / 60000).toFixed(2);
-}
-[torqueInput, rpmInput].forEach(input => input.addEventListener('input', updatePower));
-updatePower();
-const stage = document.querySelector('#workbench-stage');
-stage.addEventListener('pointermove', event => {
-  if (motionPaused || event.pointerType !== 'mouse') return;
-  const box = stage.getBoundingClientRect();
-  stage.style.setProperty('--tilt-x', ((event.clientX - box.left) / box.width - .5) * 5 + 'deg');
-  stage.style.setProperty('--tilt-y', ((event.clientY - box.top) / box.height - .5) * -4 + 'deg');
+// Project notes expose real implementation details without a simulated terminal.
+document.querySelectorAll('[data-panel]').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('[data-panel]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    document.querySelectorAll('.notebook-panel').forEach(panel => {
+      panel.hidden = panel.id !== 'panel-' + button.dataset.panel;
+    });
+  });
 });
-stage.addEventListener('pointerleave', () => { stage.style.setProperty('--tilt-x', '0deg'); stage.style.setProperty('--tilt-y', '0deg'); });
+
+const stackNotes = {
+  interface: 'React provides interfaces for farmer and buyer workflows.',
+  api: 'Express REST endpoints connect the interface to listings, bidding, and application logic.',
+  data: 'SQLite stores application records through Sequelize in the team prototype.'
+};
+document.querySelectorAll('[data-stack]').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('[data-stack]').forEach(node => node.setAttribute('aria-pressed', String(node === button)));
+    document.querySelector('#stack-explanation').textContent = stackNotes[button.dataset.stack];
+  });
+});
+
+const sceneContent = {
+  software: {
+    project: 'AGRI-HANDSHAKE',
+    layers: [
+      ['INTERFACE', 'React', 'Farmer & buyer workflows', 'The React interface brings crop listings, bidding, and user workflows together.'],
+      ['SERVICE', 'Express', 'REST APIs', 'Express connects the frontend, application logic, and persistence through REST APIs.'],
+      ['PERSISTENCE', 'SQLite', 'Sequelize models', 'SQLite persistence is integrated through Sequelize. Smart contract escrow runs separately on a local Hardhat network.']
+    ]
+  },
+  ml: {
+    project: 'EMOTION DETECTION',
+    layers: [
+      ['FEATURES', 'TF-IDF', '5,000 text features', 'Text preprocessing and TF-IDF turn text into a 5,000-feature representation for classification.'],
+      ['MODEL', 'XGBoost', '300 estimators', 'The classifier was evaluated across six emotion classes on 2,000 validation samples.'],
+      ['INFERENCE', 'Flask', 'Serialized model artifacts', 'A Flask inference application uses the saved model, vectorizer, and label encoder.']
+    ]
+  },
+  data: {
+    project: 'AI DATA ANALYST / IN DEVELOPMENT',
+    layers: [
+      ['INGESTION', 'CSV', 'Dataset upload', 'CSV ingestion provides the entry point for dataset inspection and analysis.'],
+      ['PROFILING', 'Pandas', 'Structure & missing values', 'Dataset profiling surfaces structure and missing values before analytical operations.'],
+      ['ANALYSIS', 'FastAPI', 'Analytical functions', 'Three analytical functions support six aggregation operations and five time-series frequencies. LLM-based selection remains in development.']
+    ]
+  }
+};
+const computeCanvas = document.querySelector('#compute-canvas');
+const computeLayers = [...document.querySelectorAll('[data-layer]')];
+let activeScene = 'software';
+let activeLayer = 0;
+function selectLayer(index) {
+  activeLayer = index;
+  const layer = sceneContent[activeScene].layers[index];
+  computeLayers.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.layer) === index)));
+  document.querySelector('#layer-name').textContent = layer[0] + ' / ' + layer[1];
+  document.querySelector('#layer-description').textContent = layer[3];
+}
+function selectScene(scene) {
+  if (!sceneContent[scene]) return;
+  activeScene = scene;
+  computeCanvas.dataset.scene = scene;
+  document.querySelector('#scene-project').textContent = sceneContent[scene].project;
+  document.querySelectorAll('[data-scene]').forEach(button => {
+    if (button.tagName === 'BUTTON') button.setAttribute('aria-pressed', String(button.dataset.scene === scene));
+  });
+  computeLayers.forEach(button => {
+    const layer = sceneContent[scene].layers[Number(button.dataset.layer)];
+    button.querySelector('.layer-type').textContent = layer[0];
+    button.querySelector('strong').textContent = layer[1];
+    button.querySelector('.layer-detail').textContent = layer[2];
+  });
+  document.querySelectorAll('.story-chapter').forEach(chapter => chapter.classList.toggle('is-active', chapter.dataset.chapter === scene));
+  document.querySelectorAll('.scene-progress i').forEach((indicator, index) => indicator.classList.toggle('is-active', index === ['software', 'ml', 'data'].indexOf(scene)));
+  selectLayer(activeLayer);
+}
+computeLayers.forEach(button => button.addEventListener('click', () => selectLayer(Number(button.dataset.layer))));
+document.querySelectorAll('button[data-scene]').forEach(button => button.addEventListener('click', () => selectScene(button.dataset.scene)));
+const layerToggle = document.querySelector('#layer-toggle');
+layerToggle.addEventListener('click', () => {
+  const expanded = layerToggle.getAttribute('aria-pressed') !== 'true';
+  layerToggle.setAttribute('aria-pressed', String(expanded));
+  layerToggle.textContent = expanded ? 'Collapse layers' : 'Separate layers';
+  computeCanvas.classList.toggle('layers-collapsed', !expanded);
+});
+selectScene('software');
+
+// Native scrolling chooses the nearby chapter; it never takes over wheel or touch input.
+if ('IntersectionObserver' in window) {
+  const chapterObserver = new IntersectionObserver(entries => {
+    const chapter = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (chapter && matchMedia('(min-width: 901px)').matches) selectScene(chapter.target.dataset.chapter);
+  }, { rootMargin: '-20% 0px -35% 0px', threshold: [0, .2, .5] });
+  document.querySelectorAll('.story-chapter').forEach(chapter => chapterObserver.observe(chapter));
+  const motionObserver = new IntersectionObserver(entries => entries.forEach(entry => entry.target.classList.toggle('in-motion', entry.isIntersecting)), { rootMargin: '50px' });
+  document.querySelectorAll('.project-notebook, .compute-canvas, .project-preview').forEach(element => motionObserver.observe(element));
+} else {
+  document.querySelectorAll('.project-notebook, .compute-canvas, .project-preview').forEach(element => element.classList.add('in-motion'));
+}
+
+// Small, bounded pointer responses enhance mouse input; all actions remain tap/keyboard accessible.
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.querySelectorAll('.project-notebook, .compute-canvas, .project-card').forEach(surface => {
+    let pendingPointer = false;
+    let pointerX = .5, pointerY = .5;
+    surface.addEventListener('pointermove', event => {
+      if (motionPaused || event.pointerType !== 'mouse') return;
+      const box = surface.getBoundingClientRect();
+      pointerX = Math.max(0, Math.min(1, (event.clientX - box.left) / box.width));
+      pointerY = Math.max(0, Math.min(1, (event.clientY - box.top) / box.height));
+      if (pendingPointer) return;
+      pendingPointer = true;
+      requestAnimationFrame(() => {
+        surface.style.setProperty('--pointer-x', pointerX);
+        surface.style.setProperty('--pointer-y', pointerY);
+        pendingPointer = false;
+      });
+    });
+    surface.addEventListener('pointerleave', () => {
+      surface.style.setProperty('--pointer-x', .5);
+      surface.style.setProperty('--pointer-y', .5);
+    });
+  });
+}
