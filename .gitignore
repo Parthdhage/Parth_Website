@@ -1,0 +1,4 @@
+# Local preview and scratch outputs are not part of the website.
+.playwright-mcp/
+__pycache__/
+*.log
