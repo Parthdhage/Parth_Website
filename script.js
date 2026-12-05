@@ -98,6 +98,7 @@ const computeCanvas = document.querySelector('#compute-canvas');
 const computeLayers = [...document.querySelectorAll('[data-layer]')];
 let activeScene = 'software';
 let activeLayer = 0;
+let sceneManuallySelected = false;
 function selectLayer(index) {
   activeLayer = index;
   const layer = sceneContent[activeScene].layers[index];
@@ -124,7 +125,10 @@ function selectScene(scene) {
   selectLayer(activeLayer);
 }
 computeLayers.forEach(button => button.addEventListener('click', () => selectLayer(Number(button.dataset.layer))));
-document.querySelectorAll('button[data-scene]').forEach(button => button.addEventListener('click', () => selectScene(button.dataset.scene)));
+document.querySelectorAll('button[data-scene]').forEach(button => button.addEventListener('click', () => {
+  sceneManuallySelected = true;
+  selectScene(button.dataset.scene);
+}));
 const layerToggle = document.querySelector('#layer-toggle');
 layerToggle.addEventListener('click', () => {
   const expanded = layerToggle.getAttribute('aria-pressed') !== 'true';
@@ -137,6 +141,7 @@ selectScene('software');
 // Native scrolling chooses the nearby chapter; it never takes over wheel or touch input.
 if ('IntersectionObserver' in window) {
   const chapterObserver = new IntersectionObserver(entries => {
+    if (sceneManuallySelected) return;
     const chapter = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
     if (chapter && matchMedia('(min-width: 901px)').matches) selectScene(chapter.target.dataset.chapter);
   }, { rootMargin: '-20% 0px -35% 0px', threshold: [0, .2, .5] });
@@ -146,6 +151,32 @@ if ('IntersectionObserver' in window) {
 } else {
   document.querySelectorAll('.project-notebook, .compute-canvas, .project-preview').forEach(element => element.classList.add('in-motion'));
 }
+
+// A button choice takes precedence over automatic scroll positioning, including
+// the browser's own scroll-to-focus when a control is outside the viewport.
+function resumeScrollScene() {
+  if (!sceneManuallySelected) return;
+  sceneManuallySelected = false;
+  requestAnimationFrame(() => {
+    if (!matchMedia('(min-width: 901px)').matches) return;
+    const chapters = [...document.querySelectorAll('.story-chapter')];
+    const visible = chapters.filter(chapter => {
+      const box = chapter.getBoundingClientRect();
+      return box.bottom > 120 && box.top < innerHeight;
+    });
+    visible.sort((a, b) => {
+      const boxA = a.getBoundingClientRect(), boxB = b.getBoundingClientRect();
+      return Math.abs(boxA.top + boxA.height / 2 - innerHeight / 2) - Math.abs(boxB.top + boxB.height / 2 - innerHeight / 2);
+    });
+    if (visible[0]) selectScene(visible[0].dataset.chapter);
+  });
+}
+addEventListener('wheel', resumeScrollScene, { passive: true });
+addEventListener('touchmove', resumeScrollScene, { passive: true });
+addEventListener('keydown', event => {
+  if (event.target.closest('button, input, textarea, select, [contenteditable="true"]')) return;
+  if (['PageDown', 'PageUp', 'Home', 'End', 'ArrowDown', 'ArrowUp', ' '].includes(event.key)) resumeScrollScene();
+});
 
 // Small, bounded pointer responses enhance mouse input; all actions remain tap/keyboard accessible.
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
