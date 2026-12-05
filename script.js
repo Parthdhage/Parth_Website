@@ -202,3 +202,60 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     });
   });
 }
+
+// Decorative pointer feedback keeps the native cursor and never captures input.
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+const cursorHalo = document.createElement('div');
+cursorHalo.className = 'cursor-halo';
+cursorHalo.setAttribute('aria-hidden', 'true');
+cursorHalo.innerHTML = '<span class="cursor-outline"></span><span class="cursor-point"></span>';
+document.body.appendChild(cursorHalo);
+let cursorFrame = 0;
+let cursorStarted = false;
+let cursorX = 0, cursorY = 0, cursorTargetX = 0, cursorTargetY = 0;
+function hideCursorHalo() {
+  cursorHalo.classList.remove('is-visible', 'is-pressed', 'is-interactive');
+  cursorStarted = false;
+  if (cursorFrame) cancelAnimationFrame(cursorFrame);
+  cursorFrame = 0;
+}
+function drawCursorHalo() {
+  cursorFrame = 0;
+  if (motionPaused || motionPreference.matches || !finePointer.matches || document.hidden) {
+    hideCursorHalo();
+    return;
+  }
+  cursorX += (cursorTargetX - cursorX) * .24;
+  cursorY += (cursorTargetY - cursorY) * .24;
+  cursorHalo.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0)`;
+  if (Math.abs(cursorTargetX - cursorX) + Math.abs(cursorTargetY - cursorY) > .15) {
+    cursorFrame = requestAnimationFrame(drawCursorHalo);
+  }
+}
+document.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse' || !finePointer.matches || motionPaused || motionPreference.matches) {
+    hideCursorHalo();
+    return;
+  }
+  cursorTargetX = event.clientX;
+  cursorTargetY = event.clientY;
+  if (!cursorStarted) {
+    cursorX = cursorTargetX;
+    cursorY = cursorTargetY;
+    cursorStarted = true;
+  }
+  cursorHalo.classList.add('is-visible');
+  cursorHalo.classList.toggle('is-interactive', Boolean(event.target.closest('a, button, summary, input, [role="button"]')));
+  if (!cursorFrame) cursorFrame = requestAnimationFrame(drawCursorHalo);
+}, { passive: true });
+document.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'mouse') cursorHalo.classList.add('is-pressed');
+  else hideCursorHalo();
+}, { passive: true });
+document.addEventListener('pointerup', () => cursorHalo.classList.remove('is-pressed'), { passive: true });
+document.addEventListener('pointerout', event => { if (!event.relatedTarget) hideCursorHalo(); }, { passive: true });
+document.addEventListener('keydown', hideCursorHalo);
+document.addEventListener('visibilitychange', () => { if (document.hidden) hideCursorHalo(); });
+addEventListener('blur', hideCursorHalo);
+finePointer.addEventListener('change', hideCursorHalo);
+motionPreference.addEventListener('change', hideCursorHalo);

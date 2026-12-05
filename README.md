@@ -8,9 +8,9 @@ Serve this directory with a static HTTP server, for example `python -m http.serv
 
 ## Profile and content
 
-The six main projects are Emotion Detection, AI-Based Data Analyst, Agri-Handshake, Student Performance Predictor, Axlemetry, and the Team VARCAS website. Their descriptions and evaluation context come from the master resume and the owner's repositories. The AI-Based Data Analyst remains labeled in development; Agri-Handshake is labeled as a team prototype on a local Hardhat network.
+The seven main projects are Emotion Detection, AI-Based Data Analyst, Agri-Handshake, Student Performance Predictor, Axlemetry, the Team VARCAS website, and the eBAJA Vehicle Electrical System, in that order. Their descriptions and evaluation context come from the master resume and the owner's repositories. The AI-Based Data Analyst remains labeled in development; Agri-Handshake is labeled as a team prototype on a local Hardhat network.
 
-The eBAJA electrical work is retained separately in a collapsed additional-experience section, dated March 2025–March 2026, with Proteus, CATIA, Embedded C, integration, testing, and validation details. It does not define the site's visual identity.
+Team VARCAS experience appears in the experience timeline, dated March 2025–March 2026. The eBAJA electrical system is the final project card, with Proteus, CATIA, Embedded C, integration, testing, and validation details. It does not define the site's visual identity.
 
 Every resume link points to the original `assets/Parth_Dhage_Master_Resume_Credentials.pdf`. Replace that file at the same path for future resume updates. No role-specific resumes are included.
 
@@ -53,3 +53,10 @@ Additional references reviewed for motion and interaction principles, without co
 ## Verification
 
 Checked Chromium, Firefox 153, and WebKit 26.5. Browser checks covered 320, 390, 768, 1024, 1440, and 1920 pixel widths; architecture selection and collapse; project filters; mobile touch controls; navigation; reduced-motion behavior; and the original resume response. Firefox and WebKit were run headlessly on Windows, not on physical macOS or Linux devices. Standard HTML, CSS, and JavaScript provide the cross-platform implementation; no OS integration is required.
+
+
+## Credential and cursor updates
+
+All six credential titles, issuers, and issue dates are transcribed from the owner-provided LinkedIn screenshot. The three previously supplied Credly badge links are preserved. For credentials without supplied direct URLs, the link is clearly labeled LinkedIn and opens the owner's profile. The Avishkar achievement remains a separate milestone. Node.js is removed from the website copy; the original master resume PDF is unchanged.
+
+A decorative cursor-following halo reacts to links and controls on fine-pointer devices. It preserves the native pointer, never captures clicks, and hides for touch, keyboard navigation, reduced motion, or paused animations. Its animation loop stops when it settles.
