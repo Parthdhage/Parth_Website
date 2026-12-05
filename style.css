@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Manrope:wght@400;500;600;650;700;800&display=swap');
 
 :root {
   color-scheme: dark;
@@ -9,9 +8,10 @@
   --text: #edf0f5;
   --muted: #a6afbd;
   --accent: #95b8ff;
-  --heading: 'Manrope', sans-serif;
-  --body: 'IBM Plex Sans', sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --heading: 'DM Sans', Arial, sans-serif;
+  --display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --body: 'DM Sans', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 110px; }
@@ -552,3 +552,30 @@ summary::-webkit-details-marker { display: none; }
 .motion-paused .cursor-halo { display:none; }
 @media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce) { .cursor-halo { display:none; } }
 @media(max-width:600px) { .credential-entry { gap:11px!important; }.credentials strong { font-size:.875rem; }.credentials .verify-label { font-size:.75rem; }.credential-icon { width:32px; height:32px; } }
+
+
+/* Editorial display type, a quiet reading face, and precise technical accents. */
+body { font-kerning:normal; }
+.hero h1 { font-family:var(--display);font-weight:400;letter-spacing:-.025em;line-height:.94; }
+.hero-role { font-family:var(--body);font-weight:500;letter-spacing:-.025em; }
+.intro { font-family:var(--display);font-style:italic;font-size:1.45rem;color:#c3cbd7; }
+.section-heading h2,.about-layout h2,.compute-intro h2,.contact h2 { font-family:var(--display);font-weight:400;letter-spacing:-.018em;line-height:1.08; }
+.story-chapter h3 { font-family:var(--display);font-weight:400;letter-spacing:-.01em;font-size:clamp(2.1rem,3.5vw,3.2rem);line-height:1.08; }
+.notebook-panel h2 { font-family:var(--heading);font-weight:500;letter-spacing:-.04em; }
+.brand { font-family:var(--body);font-weight:600;letter-spacing:.11em; }
+.eyebrow { letter-spacing:.08em; }
+.hero-description,.about-copy p,.project-content>p,.case-study p,.timeline-item>p:last-of-type { font-weight:400;letter-spacing:-.008em;line-height:1.8; }
+.button,nav,.project-filters button,.compute-controls>button,.notebook-tabs button { font-family:var(--body);font-weight:500;letter-spacing:-.015em; }
+.project-content h3 { font-family:var(--project-font,var(--heading));font-weight:var(--project-weight,500);font-style:var(--project-style,normal);font-size:var(--project-title-size,1.55rem);letter-spacing:var(--project-tracking,-.035em);line-height:1.3; }
+.project-card[data-typography=language] { --project-font:var(--display);--project-weight:400;--project-style:italic;--project-title-size:2.1rem;--project-tracking:-.015em; }
+.project-card[data-typography=analytical] { --project-font:var(--heading);--project-weight:500;--project-tracking:-.045em; }
+.project-card[data-typography=product] { --project-font:var(--heading);--project-weight:600;--project-tracking:-.035em; }
+.project-card[data-typography=technical] { --project-font:var(--mono);--project-weight:500;--project-title-size:1.3rem;--project-tracking:-.04em; }
+.preview-score,.evaluation-grid strong,.validation-score>strong,.model-metrics dd,.project-result strong { font-family:var(--mono);font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:-.06em; }
+.preview-score>span { font-family:var(--body);font-weight:400;letter-spacing:0; }
+.compute-layer strong { font-family:var(--heading);font-weight:500;letter-spacing:-.045em; }
+.timeline-item h3,.toolkit h3,.resume-section h2 { font-family:var(--heading);font-weight:500;letter-spacing:-.04em; }
+.credentials strong { font-family:var(--body);font-weight:500;letter-spacing:-.015em; }
+.about-facts strong { font-family:var(--display);font-weight:400;letter-spacing:-.015em; }
+@media(max-width:800px) { .project-content h3{font-size:var(--project-title-size,1.35rem)}.project-card[data-typography=language]{--project-title-size:1.9rem}.project-card[data-typography=technical]{--project-title-size:1.2rem}.story-chapter h3{font-size:2.5rem} }
+@media(max-width:600px) { .hero h1{letter-spacing:-.015em;line-height:.95}.intro{font-size:1.35rem}.project-content h3{font-size:var(--project-title-size,1.5rem)}.project-card[data-typography=language]{--project-title-size:2rem}.project-card[data-typography=technical]{--project-title-size:1.25rem}.story-chapter h3{font-size:2.25rem}.project-result strong{font-size:1.85rem}.evaluation-grid strong{font-size:1.8rem}.contact h2{font-size:3.5rem} }

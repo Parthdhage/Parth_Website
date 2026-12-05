@@ -60,3 +60,8 @@ Checked Chromium, Firefox 153, and WebKit 26.5. Browser checks covered 320, 390,
 All six credential titles, issuers, and issue dates are transcribed from the owner-provided LinkedIn screenshot. The three previously supplied Credly badge links are preserved. For credentials without supplied direct URLs, the link is clearly labeled LinkedIn and opens the owner's profile. The Avishkar achievement remains a separate milestone. Node.js is removed from the website copy; the original master resume PDF is unchanged.
 
 A decorative cursor-following halo reacts to links and controls on fine-pointer devices. It preserves the native pointer, never captures clicks, and hides for touch, keyboard navigation, reduced motion, or paused animations. Its animation loop stops when it settles.
+
+
+## Typography
+
+Instrument Serif supplies editorial display headings and a language-focused project accent. DM Sans handles body text, controls, and product/software titles. IBM Plex Mono marks technical tools, system projects, and tabular model metrics. Each project uses a restrained typographic treatment appropriate to its subject while sharing the same body copy, spacing, and controls. Google Fonts loads with `display=swap`, and Georgia, Arial, and platform monospace fallbacks preserve readability. The font change does not alter the content or interactions.
