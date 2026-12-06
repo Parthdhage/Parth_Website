@@ -1,48 +1,82 @@
 # Parth Dhage — Computer Engineering Portfolio
 
-A static portfolio centered on computer engineering, Python applications, machine learning, data processing, and full-stack software. Published through the existing GitHub/Vercel connection.
+React portfolio for Python applications, machine learning, data tools, and full-stack software. Published through the existing GitHub/Vercel connection.
 
-## Preview
+## Run locally
 
-Serve this directory with a static HTTP server, for example `python -m http.server 4173`, and open `http://localhost:4173`. There is no build step or dependency installation. Google Fonts is optional; system font fallbacks are included.
+Requires Node.js 22.12+ or 24 LTS.
 
-## Profile and content
+```sh
+npm ci
+npm run dev
+```
 
-The seven main projects are Emotion Detection, AI-Based Data Analyst, Agri-Handshake, Student Performance Predictor, Axlemetry, the Team VARCAS website, and the eBAJA Vehicle Electrical System, in that order. Their descriptions and evaluation context come from the master resume and the owner's repositories. The AI-Based Data Analyst remains labeled in development; Agri-Handshake is labeled as a team prototype on a local Hardhat network.
+For a production preview:
 
-Team VARCAS experience appears in the experience timeline, dated March 2025–March 2026. The eBAJA electrical system is the final project card, with Proteus, CATIA, Embedded C, integration, testing, and validation details. It does not define the site's visual identity.
+```sh
+npm run build
+npm run preview
+```
 
-Every resume link points to the original `assets/Parth_Dhage_Master_Resume_Credentials.pdf`. Replace that file at the same path for future resume updates. No role-specific resumes are included.
+Vercel uses the Vite framework, `npm run build`, and `dist/`, as specified in `vercel.json`. Install dependencies from the committed lockfile. The asset preparation script copies the original master resume, favicon, robots file, and sitemap into the generated public directory before development/build. Generated files and local environment settings are ignored by Git.
 
-Live Axlemetry: https://axlemetry-baja-vehicle-calculation-made-easy.streamlit.app/
+## Implementation
 
-## Design and interactions
+- React with Vite, compiled Tailwind CSS v4, Framer Motion, Lucide icons, and the EmailJS browser SDK.
+- Instrument Serif headings; DM Sans body and product titles; IBM Plex Mono technical titles and metrics. Google Fonts uses `display=swap`, with system fallbacks.
+- Framer Motion handles architecture layers, project filtering and layout, detail dialogs, experience expansion, mobile navigation, reading progress, and a spring-based cursor halo.
+- Three featured projects appear first. Visitors can reveal all seven, filter by discipline, and open implementation details when needed. Profile/toolkit, credentials, and contact details use accessible native dialogs.
+- Fixed scene/layer controls support touch and keyboard. Decorative architecture movement pauses during inspection and offscreen. Native scrolling is retained.
+- The pause control persists locally. OS reduced-motion changes take effect without a reload. The cursor halo preserves the native pointer and hides for touch, keyboard, paused animations, and reduced motion.
+- Native dialog modality, explicit keyboard focus cycling, Escape/backdrop close, focus restoration, visible focus states, and a skip link are included. A no-JavaScript fallback exposes the profile, resume, GitHub, and email.
 
-- Neutral dark surfaces, readable typography, restrained blue emphasis, and direct navigation.
-- Project notes expose real software architecture, ML validation metrics, and data processing scope. They do not simulate a functioning model or chatbot.
-- Filters and native expandable project details; desktop and mobile keyboard navigation; visible focus states and skip link.
-- No entrance animation hides the profile or project content. Reduced-motion preference and the pause control are respected.
-- The navigation identifies Parth by name without a monogram.
+## Content updates
 
-## Design research consulted
+Edit `src/data.json` for projects, experience, skills, and credentials; edit `src/architecture.js` for architecture scene explanations. Components are in `src/components/` and the page is in `src/App.jsx`. Tailwind theme tokens and custom visual rules are in `src/index.css`.
 
-Reddit comments are anecdotal feedback, considered alongside UX guidance rather than as a universal hiring rule.
+The seven projects remain in this order: Emotion Detection, AI-Based Data Analyst, Agri-Handshake, Student Performance Predictor, Axlemetry, Team VARCAS Website, and eBAJA Vehicle Electrical System. The first three are initially visible; all seven are available through Show all projects. The data analyst remains in development and Agri-Handshake is a team prototype using a local Hardhat network.
+
+Team VARCAS experience is dated March 2025–March 2026. The final eBAJA project preserves Proteus, CATIA, Embedded C, control/interlock design, electrical integration, testing, and validation. Computer engineering and software remain the primary identity.
+
+All six credential titles, issuers, and dates follow the owner-provided LinkedIn screenshot. The three supplied Credly links are preserved. Other credentials link to the owner's profile with a clear LinkedIn label. The Avishkar Zonal Level Competition is a separate milestone.
+
+Every resume link points to the original `assets/Parth_Dhage_Master_Resume_Credentials.pdf`. No role-specific resume is published. The source PDF is unchanged: SHA-256 `5a4fc0f2ff60be970da195c278c0236eed5fb27f8c0c8c7d3d65206d16768d3c`.
+
+Axlemetry: https://axlemetry-baja-vehicle-calculation-made-easy.streamlit.app/
+
+Team VARCAS: https://teamvarcas.netlify.app/
+
+## EmailJS setup
+
+Direct delivery is not enabled until an EmailJS account, email service, template, and all three environment variables are configured. Without configuration, the form validates the visitor's input and prepares a `mailto:` draft for them to review and send through their email app. It never reports a message as sent in this mode.
+
+1. Create an [EmailJS account](https://www.emailjs.com/) and connect an email service in its dashboard. Keep the service ID.
+2. Create a template with **To email** fixed to `dhage.parth82@gmail.com`, **From name** set to `{{from_name}}`, and **Reply-To** set to `{{reply_to}}`. Use your connected service's verified default sender address for From email. Keep the template ID.
+3. Set the template subject to `Portfolio enquiry: {{subject}}`. Its body can use:
+
+```text
+Hello {{to_name}},
+
+{{from_name}} ({{from_email}}) sent a portfolio enquiry:
+
+{{message}}
+```
+
+4. Copy the account's public key. Add `VITE_EMAILJS_PUBLIC_KEY`, `VITE_EMAILJS_SERVICE_ID`, and `VITE_EMAILJS_TEMPLATE_ID` to Vercel's project environment variables and redeploy. For local development, copy `.env.example` to `.env.local` and fill the same values.
+5. Add the production domain and any intended preview domains to EmailJS's allowed origins. Test delivery from the deployed site and check your inbox and spam folder.
+
+These three identifiers are public browser configuration. Do not put an EmailJS private key, mailbox password, or SMTP credentials in any `VITE_` variable. A successful send is shown only after EmailJS returns HTTP 200. Errors preserve an email-draft fallback. Native validation, field limits, a honeypot, and SDK rate limiting are included. No analytics or external form database is added.
+
+SDK reference: https://www.emailjs.com/docs/sdk/send/
+
+## Design references
+
+The design uses restrained dark surfaces, blue emphasis, real project facts, editorial type, and user-controlled motion. Reddit feedback is anecdotal and was considered alongside UX guidance.
 
 - https://www.reddit.com/r/webdev/comments/1qs35d7/portfolio_feedback/
 - https://www.reddit.com/r/webdesign/comments/1wvs0vf/looking_for_inspiration_for_my_developer_portfolio/
 - https://ux.stackexchange.com/questions/146889/using-videos-in-a-personal-web-site-how-good-of-an-ux-is-that
 - https://www.nngroup.com/articles/homepage-design-principles/
-
-The implementation prioritizes clear identity, inspectable projects, explicit results, direct demo/source links, and user-controlled interactions over a subject-themed hero.
-
-## Interactive system view
-
-The portfolio includes an original scroll-linked architecture scene for application development, ML inference, and data analysis. Visitors can select a scene, inspect each layer, and separate or collapse the stack. Hero architecture nodes reveal explanatory notes. Data packets and bounded pointer responses add movement within the same color, typography, and component system. The diagram is explicitly illustrative; it makes no network calls or model predictions.
-
-Desktop scrolling is native. On smaller screens the scene uses touch-friendly controls and displays the selected explanation. No loader, scroll takeover, audio, WebGL, or OS-specific feature is required. Reduced motion and the pause button disable animation while retaining the content and controls. Offscreen CSS loops are disabled with IntersectionObserver.
-
-Additional references reviewed for motion and interaction principles, without copying their visual identity:
-
 - https://developer.apple.com/design/human-interface-guidelines/motion
 - https://www.apple.com/iphone/
 - https://linear.app/
@@ -50,18 +84,6 @@ Additional references reviewed for motion and interaction principles, without co
 - https://rauno.me/
 - https://dennissnellenberg.com/
 
-## Verification
+## Validation
 
-Checked Chromium, Firefox 153, and WebKit 26.5. Browser checks covered 320, 390, 768, 1024, 1440, and 1920 pixel widths; architecture selection and collapse; project filters; mobile touch controls; navigation; reduced-motion behavior; and the original resume response. Firefox and WebKit were run headlessly on Windows, not on physical macOS or Linux devices. Standard HTML, CSS, and JavaScript provide the cross-platform implementation; no OS integration is required.
-
-
-## Credential and cursor updates
-
-All six credential titles, issuers, and issue dates are transcribed from the owner-provided LinkedIn screenshot. The three previously supplied Credly badge links are preserved. For credentials without supplied direct URLs, the link is clearly labeled LinkedIn and opens the owner's profile. The Avishkar achievement remains a separate milestone. Node.js is removed from the website copy; the original master resume PDF is unchanged.
-
-A decorative cursor-following halo reacts to links and controls on fine-pointer devices. It preserves the native pointer, never captures clicks, and hides for touch, keyboard navigation, reduced motion, or paused animations. Its animation loop stops when it settles.
-
-
-## Typography
-
-Instrument Serif supplies editorial display headings and a language-focused project accent. DM Sans handles body text, controls, and product/software titles. IBM Plex Mono marks technical tools, system projects, and tabular model metrics. Each project uses a restrained typographic treatment appropriate to its subject while sharing the same body copy, spacing, and controls. Google Fonts loads with `display=swap`, and Georgia, Arial, and platform monospace fallbacks preserve readability. The font change does not alter the content or interactions.
+The production build is checked with Chromium, Firefox, and WebKit on Windows. Checks cover widths from 320 through 1920 pixels; touch and keyboard controls; project disclosure and filters; architecture scenes and layer selection; modal focus handling; credentials; resume integrity; persisted pause and live reduced-motion changes; contact validation and draft generation. No actual email is sent during automated checks. These are browser-engine checks, not tests on physical macOS, Linux, or mobile hardware.

@@ -1,0 +1,318 @@
+{
+  "projects": [
+    {
+      "id": "emotion",
+      "title": "Emotion Detection",
+      "summary": "Text emotion classification with XGBoost and a Flask inference API.",
+      "description": "Finding the feeling behind the words. An NLP classification pipeline served through a Flask inference application.",
+      "categories": [
+        "ai"
+      ],
+      "typography": "language",
+      "tags": [
+        "XGBoost",
+        "TF-IDF",
+        "Scikit-learn"
+      ],
+      "details": [
+        "Trained XGBoost with 300 estimators and 5,000-feature TF-IDF across six emotion classes. Validation achieved 0.90 weighted F1 and 0.87 macro F1.",
+        "Evaluated per-class precision, recall, and F1, then deployed on Render with a serialized model, vectorizer, and label encoder."
+      ],
+      "metric": {
+        "value": "90%",
+        "label": "validation accuracy · 2,000 samples"
+      },
+      "source": "https://github.com/Parthdhage/Emotion-Detection-using-text",
+      "live": "",
+      "status": ""
+    },
+    {
+      "id": "analyst",
+      "title": "AI-Based Data Analyst",
+      "summary": "CSV profiling and analytical tools with FastAPI and LLM function selection.",
+      "description": "Bringing natural-language exploration to tabular data with dataset profiling, analytical functions, and LLM-based tool selection.",
+      "categories": [
+        "ai",
+        "data"
+      ],
+      "typography": "analytical",
+      "tags": [
+        "FastAPI",
+        "Groq API",
+        "Pandas",
+        "Pytest"
+      ],
+      "details": [
+        "Implemented CSV ingestion and three API endpoints for upload, profiling, and health checks. Three analytical functions support six aggregation operations and five time-series frequencies.",
+        "Authored 20 automated test cases covering API responses, missing-value analysis, aggregation, and input validation. LLM integration remains in development."
+      ],
+      "metric": null,
+      "source": "https://github.com/Parthdhage/AI-based-data-analyst",
+      "live": "",
+      "status": "In development"
+    },
+    {
+      "id": "agri",
+      "title": "Agri-Handshake",
+      "summary": "A team trading prototype with user roles, bidding, and contract escrow.",
+      "description": "A collaborative agricultural trading prototype connecting farmers and buyers through listings, bidding, and smart contract escrow.",
+      "categories": [
+        "web"
+      ],
+      "typography": "product",
+      "tags": [
+        "React",
+        "Express",
+        "SQLite",
+        "Solidity"
+      ],
+      "details": [
+        "Contributed to a team prototype supporting farmer and buyer roles, crop listings, bidding, escrow, and delivery verification.",
+        "The stack integrates REST APIs, Sequelize persistence, and MetaMask connectivity with Ethereum smart contracts on a local Hardhat network."
+      ],
+      "metric": null,
+      "source": "https://github.com/Parthdhage/Agri-Handshake",
+      "live": "",
+      "status": "Team prototype"
+    },
+    {
+      "id": "gpa",
+      "title": "Student Performance Predictor",
+      "summary": "Feature-engineered GPA prediction served through Flask.",
+      "description": "Exploring academic outcomes through feature engineering, model comparison, and a deployed GPA prediction endpoint.",
+      "categories": [
+        "ai",
+        "data"
+      ],
+      "typography": "analytical",
+      "tags": [
+        "Scikit-learn",
+        "Pandas",
+        "Flask"
+      ],
+      "details": [
+        "Gradient Boosting achieved RMSE 0.6794 and reduced MSE by 12.36% versus Random Forest on the held-out split.",
+        "Engineered eight input features, including three interaction terms, applied StandardScaler, and served predictions with joblib artifacts through Flask on Render."
+      ],
+      "metric": {
+        "value": "0.8898",
+        "label": "R² on a 20% held-out test split"
+      },
+      "source": "https://github.com/Parthdhage/Student_Performance_Predictor",
+      "live": "",
+      "status": ""
+    },
+    {
+      "id": "axlemetry",
+      "title": "Axlemetry",
+      "summary": "18 unit-aware calculators in a deployed Python and Streamlit application.",
+      "description": "A deployed Python/Streamlit application with 18 engineering calculators, unit-aware inputs, linked results, data visualization, and JSON export.",
+      "categories": [
+        "data"
+      ],
+      "typography": "technical",
+      "tags": [
+        "NumPy",
+        "Pandas",
+        "Pint",
+        "Altair"
+      ],
+      "details": [
+        "Implemented software using collaboratively developed formulas, contributing selected numerical calculations, unit conversion, input validation, and JSON exports.",
+        "Documented validation: 18/18 scalar reference checks, 295 rejected invalid-input cases, 15/22 battery comparisons and 2/2 gearmotor comparisons passing."
+      ],
+      "metric": {
+        "value": "18",
+        "label": "engineering calculators in one toolkit"
+      },
+      "source": "https://github.com/Parthdhage/axlemetry",
+      "live": "https://axlemetry-baja-vehicle-calculation-made-easy.streamlit.app/",
+      "status": "Live app"
+    },
+    {
+      "id": "varcas",
+      "title": "Team VARCAS Website",
+      "summary": "A responsive home for the team’s work, sponsors, and milestones.",
+      "description": "Built the Team VARCAS website to bring our vehicle development journey, technical work, sponsors, and competition milestones together.",
+      "categories": [
+        "web"
+      ],
+      "typography": "product",
+      "tags": [
+        "Responsive web",
+        "Team identity",
+        "Project showcase"
+      ],
+      "details": [
+        "A responsive, multi-page platform for team structure, vehicle development, sponsor visibility, and competition participation. A separate software project alongside my eBAJA electrical work."
+      ],
+      "metric": null,
+      "source": "https://github.com/Parthdhage/Teamvarcas",
+      "live": "https://teamvarcas.netlify.app/",
+      "status": "Team project"
+    },
+    {
+      "id": "ebaja",
+      "title": "eBAJA Vehicle Electrical System",
+      "summary": "Electrical and control system design, simulation, and integration for an electric ATV.",
+      "description": "Designed and worked on the electrical and control system for Team VARCAS’s electric all-terrain vehicle, covering circuit simulation, system layout, integration, testing, and validation.",
+      "categories": [
+        "hardware"
+      ],
+      "typography": "technical",
+      "tags": [
+        "Proteus",
+        "CATIA",
+        "Embedded C",
+        "Electrical integration"
+      ],
+      "details": [
+        "Electrical architecture and control flow, including high-voltage and low-voltage interlocks, precharge sequencing, relay logic, and ready-to-drive sound (RTDS).",
+        "Simulated control circuits and fault conditions in Proteus, worked on the system layout in CATIA, and used embedded C for microcontroller interfacing. Contributed to electrical integration, testing, and validation with the vehicle team from March 2025 to March 2026."
+      ],
+      "metric": null,
+      "source": "https://www.linkedin.com/in/parthdhage/",
+      "live": "",
+      "status": "Team project"
+    }
+  ],
+  "credentials": [
+    {
+      "id": "credential-0",
+      "title": "Level 3 GenAI Prompt Engineering",
+      "issuer": "Google Cloud Arcade",
+      "date": "Oct 2023",
+      "href": "https://www.linkedin.com/in/parthdhage/",
+      "direct": false
+    },
+    {
+      "id": "credential-1",
+      "title": "Google Cloud Computing Foundations: Data, ML, and AI in Google Cloud",
+      "issuer": "Google Cloud Skills Boost",
+      "date": "Oct 2023",
+      "href": "https://www.linkedin.com/in/parthdhage/",
+      "direct": false
+    },
+    {
+      "id": "credential-2",
+      "title": "Introduction to Generative AI",
+      "issuer": "Google Cloud Skills Boost",
+      "date": "Oct 2023",
+      "href": "https://www.linkedin.com/in/parthdhage/",
+      "direct": false
+    },
+    {
+      "id": "credential-3",
+      "title": "Prepare Data for ML APIs on Google Cloud Skill Badge",
+      "issuer": "Google Cloud Skills Boost",
+      "date": "Jun 2026",
+      "href": "https://www.credly.com/badges/ad39464e-b84f-4efa-97a1-d566b5dea43b/public_url",
+      "direct": true
+    },
+    {
+      "id": "credential-4",
+      "title": "AWS Academy Graduate - Cloud Foundations",
+      "issuer": "Amazon Web Services (AWS)",
+      "date": "Apr 2025",
+      "href": "https://www.credly.com/badges/f0708315-8a3d-40f3-8bae-10f5b20b9c99/public_url",
+      "direct": true
+    },
+    {
+      "id": "credential-5",
+      "title": "Google Cloud Computing Foundations Certificate",
+      "issuer": "Google Cloud Skills Boost",
+      "date": "Jun 2026",
+      "href": "https://www.credly.com/badges/d6826f46-f5a3-4732-a06c-1bb833b809bd/public_url",
+      "direct": true
+    }
+  ],
+  "experience": [
+    {
+      "id": "experience-0",
+      "date": "JAN – FEB 2025 · REMOTE",
+      "title": "Software Development Intern",
+      "organization": "AICTE & EY Global Delivery Services",
+      "description": "Next Gen Employability Program. Built and integrated web application components, designed and tested REST API endpoints, and worked with Git and agile development practices.",
+      "tags": [
+        "MongoDB",
+        "Express",
+        "React"
+      ]
+    },
+    {
+      "id": "experience-1",
+      "date": "MAR 2025 – MAR 2026 · TEAM VARCAS",
+      "title": "eBAJA Electrical & Control Systems",
+      "organization": "Team VARCAS · Electric All-Terrain Vehicle Development",
+      "description": "Worked across electrical system design, control logic, Proteus simulation, CATIA system layout, embedded C, integration, testing, and validation. Also built the team’s public website.",
+      "tags": [
+        "Proteus",
+        "CATIA",
+        "Embedded C",
+        "System integration"
+      ]
+    },
+    {
+      "id": "experience-2",
+      "date": "2022 – 2026 · PUNE",
+      "title": "B.E. in Computer Engineering",
+      "organization": "K. J. College of Engineering and Management Research",
+      "description": "Graduated with 8.0/10 CGPA. A foundation in data structures, object-oriented programming, database systems, operating systems, and networking.",
+      "tags": []
+    }
+  ],
+  "skills": [
+    {
+      "title": "Languages & backend",
+      "items": [
+        "Python",
+        "SQL",
+        "C",
+        "C++",
+        "FastAPI",
+        "Flask",
+        "Express.js",
+        "REST APIs"
+      ]
+    },
+    {
+      "title": "Machine learning & data",
+      "items": [
+        "Scikit-learn",
+        "XGBoost",
+        "Pandas",
+        "NumPy",
+        "NLTK",
+        "TF-IDF",
+        "Matplotlib",
+        "Seaborn",
+        "Altair"
+      ]
+    },
+    {
+      "title": "Web, AI & automation",
+      "items": [
+        "React",
+        "HTML",
+        "CSS",
+        "Streamlit",
+        "Groq API",
+        "OpenAI API",
+        "n8n",
+        "LLM function calling (in development)"
+      ]
+    },
+    {
+      "title": "Databases & developer tools",
+      "items": [
+        "MySQL",
+        "MongoDB",
+        "Git",
+        "GitHub",
+        "Pytest",
+        "Render",
+        "Linux"
+      ]
+    }
+  ]
+}

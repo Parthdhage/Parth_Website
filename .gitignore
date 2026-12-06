@@ -2,3 +2,12 @@
 .playwright-mcp/
 __pycache__/
 *.log
+node_modules/
+dist/
+public/assets/
+public/robots.txt
+public/sitemap.xml
+.env
+.env.*
+!.env.example
+.vercel/
