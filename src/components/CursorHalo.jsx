@@ -41,5 +41,5 @@ export default function CursorHalo({ quiet }) {
     };
   }, [fine, quiet, sx, sy, x, y]);
   if (!fine || quiet) return null;
-  return <motion.div aria-hidden="true" className="cursor-halo" style={{ x: sx, y: sy }} animate={{ opacity: visible ? 1 : 0 }} transition={{ duration: .14 }}><motion.span className="cursor-outline" animate={{ scale: pressed ? .8 : interactive ? 1.55 : 1, borderColor: interactive ? '#d3e5ff' : '#95b8ff88', backgroundColor: interactive ? '#95b8ff0a' : '#95b8ff00' }} transition={{ type: 'spring', stiffness: 380, damping: 28 }} /><span className={`cursor-point ${interactive ? 'opacity-0' : ''}`} /></motion.div>;
+  return <motion.div aria-hidden="true" className="cursor-halo" style={{ x: sx, y: sy }} animate={{ opacity: visible ? 1 : 0 }} transition={{ duration: .14 }}><motion.span className="cursor-outline" animate={{ scale: pressed ? .8 : interactive ? 1.55 : 1, borderRadius: interactive ? '46% 54% 58% 42% / 44% 46% 54% 56%' : '50%', borderColor: interactive ? '#d3e5ff' : '#95b8ff88', backgroundColor: interactive ? '#95b8ff0a' : '#95b8ff00' }} transition={{ type: 'spring', stiffness: 380, damping: 28 }} /><span className={`cursor-point ${interactive ? 'opacity-0' : ''}`} /></motion.div>;
 }

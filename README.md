@@ -24,9 +24,10 @@ Vercel uses the Vite framework, `npm run build`, and `dist/`, as specified in `v
 
 - React with Vite, compiled Tailwind CSS v4, Framer Motion, Lucide icons, and the EmailJS browser SDK.
 - Instrument Serif headings; DM Sans body and product titles; IBM Plex Mono technical titles and metrics. Google Fonts uses `display=swap`, with system fallbacks.
-- Framer Motion handles architecture layers, project filtering and layout, detail dialogs, experience expansion, mobile navigation, reading progress, and a spring-based cursor halo.
+- Framer Motion handles finite clip-path reveals, architecture controls, project filtering, detail dialogs, experience expansion, mobile navigation, reading progress, and a spring-based cursor halo.
 - Three featured projects appear first. Visitors can reveal all seven, filter by discipline, and open implementation details when needed. Profile/toolkit, credentials, and contact details use accessible native dialogs.
-- Fixed scene/layer controls support touch and keyboard. Decorative architecture movement pauses during inspection and offscreen. Native scrolling is retained.
+- Numbered project rows, unboxed profile/credential summaries, plain tool lists, and text links replace repeated cards, badge groups, and decorative icon tiles. Architecture movement happens only when visitors change a scene or separate/collapse its layers. Native scrolling is retained.
+- The hero name has a local liquid ink reveal: a velocity-shaped ellipse exposes an inverted text layer under the mouse. Its layout bounds are cached on entry; pointer updates avoid React renders; requestAnimationFrame stops when the pointer settles, leaves, the page hides, or keyboard navigation starts. Touch, save-data, paused motion, unsupported clip-path, and reduced-motion modes use the regular readable heading. The mask is confined to the name, with no full-page filter, canvas, or WebGL.
 - The pause control persists locally. OS reduced-motion changes take effect without a reload. The cursor halo preserves the native pointer and hides for touch, keyboard, paused animations, and reduced motion.
 - Native dialog modality, explicit keyboard focus cycling, Escape/backdrop close, focus restoration, visible focus states, and a skip link are included. A no-JavaScript fallback exposes the profile, resume, GitHub, and email.
 
@@ -84,6 +85,16 @@ The design uses restrained dark surfaces, blue emphasis, real project facts, edi
 - https://rauno.me/
 - https://dennissnellenberg.com/
 
+## Design audit and performance
+
+The owner’s supplied seven-point reference was used as a review checklist. The site has no purple gradients, decorative pill badges, fake window chrome, background grids, autonomous floating layers, or repeated decorative icon tiles. Project status remains plain text, with enough context to distinguish a prototype from a live application. Only control icons remain. Contact feedback still states whether a draft was prepared or a message was actually accepted by EmailJS.
+
+Clip-path wipes are finite and scoped to headings and project rows. The observer watches an unclipped parent, and the revealed state persists. Reduced-motion and paused modes render the complete content. A CSS feature fallback keeps content visible without clip-path. No scroll takeover or persistent animation loop is used.
+
+Motion/performance references: https://web.dev/articles/animations-guide and https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/clip-path
+
 ## Validation
 
-The production build is checked with Chromium, Firefox, and WebKit on Windows. Checks cover widths from 320 through 1920 pixels; touch and keyboard controls; project disclosure and filters; architecture scenes and layer selection; modal focus handling; credentials; resume integrity; persisted pause and live reduced-motion changes; contact validation and draft generation. No actual email is sent during automated checks. These are browser-engine checks, not tests on physical macOS, Linux, or mobile hardware.
+The production build is checked with installed Google Chrome, Firefox, and WebKit on Windows. Checks cover widths from 320 through 1920 pixels; touch and keyboard controls; project disclosure and filters; architecture scenes and layer selection; modal focus handling; credentials; resume integrity; persisted pause and live reduced-motion changes; contact validation and draft generation. No actual email is sent during automated checks. These are browser-engine checks, not tests on physical macOS, Linux, or mobile hardware.
+
+The local Chrome pointer sample used 4× CPU throttling and recorded no layout operations during pointer movement. Animation-frame instrumentation confirmed no pending frame callbacks once the pointer and finite transitions settled. The page has zero autonomous infinite animations. These are synthetic checks on this machine, not guarantees of a frame rate on every phone. Opera desktop is targeted through standard Chromium-compatible features; a native Opera executable was unavailable for direct testing.
