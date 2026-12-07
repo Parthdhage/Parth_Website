@@ -280,7 +280,16 @@
       "category": "Web development",
       "contribution": "Built the team’s responsive public website to present its technical work, sponsors, and milestones.",
       "statusDetail": "Published on Netlify as the team’s public website.",
-      "evaluation": []
+      "evaluation": [],
+      "visual": {
+        "headline": "The team, online.",
+        "workflow": [
+          "Team",
+          "Work",
+          "Sponsors"
+        ],
+        "caption": "Responsive team website"
+      }
     },
     {
       "id": "ebaja",
