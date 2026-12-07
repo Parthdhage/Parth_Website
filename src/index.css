@@ -30,8 +30,6 @@ html{scroll-behavior:smooth;scroll-padding-top:100px;scrollbar-gutter:stable}bod
 
 .stage-metrics p{font-size:10px;line-height:1.7;color:var(--mute);margin-top:10px}.pipeline-diagram path{stroke-dasharray:340;stroke-dashoffset:0;transition:stroke-dashoffset .7s var(--ease)}.project-stage-view:hover .pipeline-diagram path{stroke-dashoffset:25}
 
-.type-filter-definitions{position:absolute;pointer-events:none;overflow:hidden}.hero-name,.footer-wordmark,.case-title,.section-title,.studio-statement,.contact-title,.capability-list button>span:nth-child(2){filter:url(#type-edge)}
-@media(max-width:767px){.hero-name,.footer-wordmark,.case-title,.section-title,.studio-statement,.contact-title,.capability-list button>span:nth-child(2){filter:url(#type-edge)}}
 @media(forced-colors:active){.hero-name,.footer-wordmark,.case-title,.section-title,.studio-statement,.contact-title,.capability-list button>span:nth-child(2){filter:none}}
 
 .hero-work-link{display:block;width:fit-content;margin-left:auto;min-height:44px;padding-block:12px;color:var(--paper)}.hero-work-link:is(:hover,:focus-visible){color:var(--accent)}

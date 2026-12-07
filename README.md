@@ -14,12 +14,12 @@ Run `npm run build` for a production build and `npm run preview` to inspect it. 
 - `src/data.json` contains projects, experience, skills, and six credentials.
 - `src/index.css` defines layout and responsive typography.
 - `src/effects.css` defines the petrol palette, glass navigation, and text reveals.
-- `src/components/SplitText.jsx` assembles words from opposing directions using scroll progress.
+- `src/components/SplitText.jsx` assembles lines from opposing directions with a staggered paper-cut reveal.
 - `src/components/SmoothScroll.jsx` integrates Lenis for desktop wheel scrolling.
 - `src/components/StudioEffects.jsx` renders artwork inside its own DOM elements.
 - `src/components/InkField.jsx` provides the background flow effect.
 
-The desktop wheel scroll uses Lenis 1.3.30. Touch, reduced-motion, and paused modes use native scrolling. Native dialogs preserve focus and keyboard controls. Artwork rendering stops at rest and releases resources when off screen. Text always uses the browser's normal layout.
+The desktop wheel scroll uses Lenis 1.3.30. Touch, reduced-motion, and paused modes use native scrolling. Native dialogs preserve focus and keyboard controls. Artwork rendering stops at rest and releases resources when off screen. Text always uses the browser's normal layout. Static texture masks give display type a worn printed finish. Decorative paper objects use vector geometry and bounded scroll movement.
 
 ## Content
 
