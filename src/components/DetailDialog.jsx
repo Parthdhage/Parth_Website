@@ -27,7 +27,7 @@ export default function DetailDialog({ open, onClose, title, children, quiet, wi
   }
   function keepFocus(event) {
     if (event.key !== 'Tab') return;
-    const controls = [...ref.current.querySelectorAll('a[href], button, input, textarea, select, [tabindex]')].filter(element => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length > 0);
+    const controls = [...ref.current.querySelectorAll('a[href], button, input, textarea, select, summary, [tabindex]')].filter(element => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length > 0);
     event.preventDefault();
     if (!controls.length) return;
     const current = controls.indexOf(document.activeElement);

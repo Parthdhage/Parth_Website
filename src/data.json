@@ -47,7 +47,7 @@
         }
       ],
       "visual": {
-        "headline": "From words to emotion.",
+        "headline": "From language to signal.",
         "workflow": [
           "Text",
           "TF-IDF",
@@ -92,7 +92,7 @@
         }
       ],
       "visual": {
-        "headline": "A clearer view of data.",
+        "headline": "A clearer reading of data.",
         "workflow": [
           "CSV",
           "Profile",
@@ -129,7 +129,7 @@
       "statusDetail": "Team prototype using Ethereum contracts on a local Hardhat network.",
       "evaluation": [],
       "visual": {
-        "headline": "Farmers meet buyers.",
+        "headline": "Connecting growers and markets.",
         "workflow": [
           "Listings",
           "Bids",
@@ -186,7 +186,7 @@
         }
       ],
       "visual": {
-        "headline": "Features to predictions.",
+        "headline": "Modeling student performance.",
         "workflow": [
           "Features",
           "Model",
@@ -247,7 +247,7 @@
         }
       ],
       "visual": {
-        "headline": "Calculations, connected.",
+        "headline": "Engineering, expressed in code.",
         "workflow": [
           "Inputs",
           "Units",
@@ -282,7 +282,7 @@
       "statusDetail": "Published on Netlify as the team’s public website.",
       "evaluation": [],
       "visual": {
-        "headline": "The team, online.",
+        "headline": "A digital home for Team VARCAS.",
         "workflow": [
           "Team",
           "Work",

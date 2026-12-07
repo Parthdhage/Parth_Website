@@ -1,0 +1,25 @@
+.studio-effects{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;contain:strict}
+.studio-effects[data-mode=static]{visibility:hidden}
+.hero-name[data-gpu-ready],.footer-wordmark[data-gpu-ready]{filter:none}
+.hero-name[data-gpu-ready]>.liquid-base,.hero-name[data-gpu-ready]>.liquid-ink,.footer-wordmark[data-gpu-ready]>.liquid-base,.footer-wordmark[data-gpu-ready]>.liquid-ink{opacity:0!important}
+.portrait-material{position:relative;height:570px;overflow:hidden;background:var(--ink)}
+.portrait-material img{height:100%;width:100%;object-fit:contain;object-position:bottom}
+.portrait-material[data-gpu-ready] img{opacity:0}
+.shader-illustration{position:relative;width:35%;height:190px;align-self:center;overflow:hidden}
+.shader-illustration .pipeline-diagram{width:100%;height:100%}
+.shader-illustration[data-gpu-ready] .pipeline-diagram{visibility:hidden}
+.vehicle-material{position:absolute;top:20px;right:24px;width:180px;height:140px;color:var(--accent);opacity:.8}
+.profile-section,.experience,.contact-section{position:relative}
+.ink-boundary{position:absolute;bottom:calc(100% - 2px);left:0;width:100%;height:clamp(25px,4vw,65px);fill:var(--paper);pointer-events:none;transform:translateY(calc(var(--depth,0px) * .3));overflow:visible}
+.ink-boundary path{transform-origin:center bottom;transform:scaleY(calc(1 + .15));transition:transform .25s ease-out}
+.ink-boundary[data-gpu-ready] path{opacity:0}
+.ink-boundary.boundary-dark{fill:var(--dark)}
+.hero-topline{transform:translateY(var(--depth,0px))}
+.pigment-stroke{position:relative;isolation:isolate;background:transparent;color:inherit;transition:color .35s .22s;box-decoration-break:clone}
+.pigment-stroke::before{content:'';position:absolute;inset:5% -1% 0;z-index:-1;background:var(--accent);transform:scaleX(0) rotate(-.4deg);transform-origin:left;transition:transform .85s var(--ease);clip-path:polygon(0 5%,13% 2%,27% 6%,43% 0,64% 4%,81% 1%,100% 5%,99% 94%,79% 98%,60% 95%,42% 100%,24% 96%,0 99%)}
+.pigment-stroke.stroke-drawn{color:var(--ink)}
+.pigment-stroke.stroke-drawn::before{transform:scaleX(1) rotate(-.4deg)}
+@media(max-width:767px){.portrait-material{height:450px}.shader-illustration{width:100%;height:125px}.vehicle-material{width:110px;height:85px;right:12px;top:12px}.ink-boundary{height:25px}.hero-topline{transform:none}}
+@media(max-width:479px){.portrait-material{height:390px}}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){.studio-effects{display:none}.ink-boundary,.hero-topline{transform:none}.pigment-stroke{background:var(--accent);color:var(--ink)}.pigment-stroke::before{display:none}}
+.motion-paused .ink-boundary,.motion-paused .hero-topline{transform:none}
