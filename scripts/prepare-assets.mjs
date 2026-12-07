@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 mkdirSync(new URL('public/assets/', root), { recursive: true });
-for (const file of ['favicon.svg', 'Parth_Dhage_Master_Resume_Credentials.pdf']) {
+for (const file of ['favicon.svg', 'Parth_Dhage_Master_Resume_Credentials.pdf', 'parth-portrait-illustrated-v2.webp', 'varcas-team-v1.webp', 'varcas-vehicle-v1.webp']) {
   copyFileSync(new URL(`assets/${file}`, root), new URL(`public/assets/${file}`, root));
 }
 for (const file of ['robots.txt', 'sitemap.xml']) {

@@ -38,4 +38,3 @@ export default function ArchitectureBoard({ quiet, expanded = false, onExplore }
     {<div className="border-t border-edge px-5 py-5"><div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Inspect a layer">{data.layers.map((layer, index) => <button key={layer.name} type="button" className={`tab-button border !px-3 !py-2 ${selected === index ? 'is-active' : '!border-edge'}`} aria-pressed={selected === index} aria-label={`Inspect ${layer.name}`} onClick={() => setSelected(index)}>{layer.name}</button>)}</div><p className="font-mono text-xs uppercase tracking-wider text-accent">{data.layers[selected].type} / {data.layers[selected].name}</p><p className="mt-2 min-h-20 text-base leading-7 text-muted" aria-live="polite">{data.layers[selected].detail}</p><p className="mt-4 text-xs text-muted/80">{data.note}</p><p className="mt-2 font-mono text-[11px] uppercase tracking-wide text-muted/70">Illustrative project architecture</p></div>}
   </div>;
 }
-

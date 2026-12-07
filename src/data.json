@@ -3,20 +3,21 @@
     {
       "id": "emotion",
       "title": "Emotion Detection",
-      "summary": "Text emotion classification with XGBoost and a Flask inference API.",
-      "description": "Finding the feeling behind the words. An NLP classification pipeline served through a Flask inference application.",
+      "summary": "An NLP application that classifies text into six emotions using TF-IDF and XGBoost. The trained model is served through Flask, with accuracy and per-class metrics evaluated on a separate validation set.",
+      "description": "A text classification application using TF-IDF features and XGBoost, with model inference served through Flask.",
       "categories": [
         "ai"
       ],
       "typography": "language",
       "tags": [
-        "XGBoost",
+        "Python",
         "TF-IDF",
-        "Scikit-learn"
+        "XGBoost",
+        "Flask"
       ],
       "details": [
-        "Trained XGBoost with 300 estimators and 5,000-feature TF-IDF across six emotion classes. Validation achieved 0.90 weighted F1 and 0.87 macro F1.",
-        "Evaluated per-class precision, recall, and F1, then deployed on Render with a serialized model, vectorizer, and label encoder."
+        "Prepared 5,000 TF-IDF features and trained XGBoost with 300 estimators across six emotion classes.",
+        "Packaged the model, vectorizer, and label encoder for Flask inference. Evaluated per-class precision, recall, and F1."
       ],
       "metric": {
         "value": "90%",
@@ -24,38 +25,87 @@
       },
       "source": "https://github.com/Parthdhage/Emotion-Detection-using-text",
       "live": "",
-      "status": ""
+      "status": "Completed project",
+      "category": "Natural language processing",
+      "contribution": "Built the text preprocessing, model training and evaluation pipeline, and Flask inference application.",
+      "statusDetail": "Completed classification pipeline and inference application, previously deployed on Render.",
+      "evaluation": [
+        {
+          "label": "Validation accuracy",
+          "value": "90%",
+          "context": "2,000 validation samples"
+        },
+        {
+          "label": "Weighted F1",
+          "value": "0.90",
+          "context": "Validation set"
+        },
+        {
+          "label": "Macro F1",
+          "value": "0.87",
+          "context": "Validation set"
+        }
+      ],
+      "visual": {
+        "headline": "From words to emotion.",
+        "workflow": [
+          "Text",
+          "TF-IDF",
+          "XGBoost",
+          "Emotion"
+        ],
+        "caption": "Six-class text classification"
+      }
     },
     {
       "id": "analyst",
       "title": "AI-Based Data Analyst",
-      "summary": "CSV profiling and analytical tools with FastAPI and LLM function selection.",
-      "description": "Bringing natural-language exploration to tabular data with dataset profiling, analytical functions, and LLM-based tool selection.",
+      "summary": "A FastAPI backend for CSV upload, dataset profiling, missing-value inspection, and analytical operations. Core data functions and automated tests are implemented; LLM-based function selection through the Groq API is still in development.",
+      "description": "A backend application for uploading CSV files, inspecting datasets, and running analytical operations. LLM-based function selection is still in development.",
       "categories": [
         "ai",
         "data"
       ],
       "typography": "analytical",
       "tags": [
+        "Python",
         "FastAPI",
-        "Groq API",
         "Pandas",
         "Pytest"
       ],
       "details": [
-        "Implemented CSV ingestion and three API endpoints for upload, profiling, and health checks. Three analytical functions support six aggregation operations and five time-series frequencies.",
-        "Authored 20 automated test cases covering API responses, missing-value analysis, aggregation, and input validation. LLM integration remains in development."
+        "Implemented three API endpoints for upload, profiling, and health checks. Three analytical functions support six aggregation operations and five time-series frequencies.",
+        "Authored automated tests for API responses, missing-value analysis, aggregation, and input validation. The project uses the Groq API for the LLM integration in progress."
       ],
       "metric": null,
       "source": "https://github.com/Parthdhage/AI-based-data-analyst",
       "live": "",
-      "status": "In development"
+      "status": "In development",
+      "category": "AI & data tooling",
+      "contribution": "Implemented dataset ingestion, profiling endpoints, analytical functions, and automated input-validation tests.",
+      "statusDetail": "CSV ingestion, profiling, and analytical functions are implemented. LLM-based function selection is still in development.",
+      "evaluation": [
+        {
+          "label": "Authored test cases",
+          "value": "20",
+          "context": "API and analytical behaviour"
+        }
+      ],
+      "visual": {
+        "headline": "A clearer view of data.",
+        "workflow": [
+          "CSV",
+          "Profile",
+          "Analyze"
+        ],
+        "caption": "LLM function selection in development"
+      }
     },
     {
       "id": "agri",
       "title": "Agri-Handshake",
-      "summary": "A team trading prototype with user roles, bidding, and contract escrow.",
-      "description": "A collaborative agricultural trading prototype connecting farmers and buyers through listings, bidding, and smart contract escrow.",
+      "summary": "A collaborative agricultural trading prototype connecting farmers and buyers through crop listings, bidding, escrow, and delivery verification. It brings React, REST APIs, SQLite persistence, and wallet-connected smart contracts together on a local Hardhat network.",
+      "description": "An agricultural trading prototype with farmer and buyer roles, crop listings, bidding, smart contract escrow, and delivery verification.",
       "categories": [
         "web"
       ],
@@ -67,32 +117,46 @@
         "Solidity"
       ],
       "details": [
-        "Contributed to a team prototype supporting farmer and buyer roles, crop listings, bidding, escrow, and delivery verification.",
-        "The stack integrates REST APIs, Sequelize persistence, and MetaMask connectivity with Ethereum smart contracts on a local Hardhat network."
+        "The prototype supports farmer and buyer workflows, listings, bidding, escrow, and delivery verification.",
+        "Sequelize handles persistence; Ethers.js and MetaMask connect the application to smart contracts on the local Hardhat network."
       ],
       "metric": null,
       "source": "https://github.com/Parthdhage/Agri-Handshake",
       "live": "",
-      "status": "Team prototype"
+      "status": "Team prototype",
+      "category": "Full-stack / Web3",
+      "contribution": "Contributed to a team-built prototype spanning the React interfaces, REST APIs, persistence, and wallet connectivity.",
+      "statusDetail": "Team prototype using Ethereum contracts on a local Hardhat network.",
+      "evaluation": [],
+      "visual": {
+        "headline": "Farmers meet buyers.",
+        "workflow": [
+          "Listings",
+          "Bids",
+          "Escrow"
+        ],
+        "caption": "Team prototype / local Hardhat network"
+      }
     },
     {
       "id": "gpa",
       "title": "Student Performance Predictor",
-      "summary": "Feature-engineered GPA prediction served through Flask.",
-      "description": "Exploring academic outcomes through feature engineering, model comparison, and a deployed GPA prediction endpoint.",
+      "summary": "A GPA prediction application built around feature engineering and regression-model comparison. The selected Gradient Boosting model is packaged for Flask inference, with its results reported on a 20% held-out test split.",
+      "description": "A regression project comparing models for GPA prediction, with feature engineering and a Flask inference application.",
       "categories": [
         "ai",
         "data"
       ],
       "typography": "analytical",
       "tags": [
+        "Python",
         "Scikit-learn",
         "Pandas",
         "Flask"
       ],
       "details": [
-        "Gradient Boosting achieved RMSE 0.6794 and reduced MSE by 12.36% versus Random Forest on the held-out split.",
-        "Engineered eight input features, including three interaction terms, applied StandardScaler, and served predictions with joblib artifacts through Flask on Render."
+        "Engineered eight model features, including three interaction terms, and applied StandardScaler in the preprocessing pipeline.",
+        "Packaged the trained model as joblib artifacts and served predictions through Flask."
       ],
       "metric": {
         "value": "0.8898",
@@ -100,26 +164,55 @@
       },
       "source": "https://github.com/Parthdhage/Student_Performance_Predictor",
       "live": "",
-      "status": ""
+      "status": "Completed project",
+      "category": "Machine learning / Regression",
+      "contribution": "Engineered model features, trained and compared regression models, and packaged the selected model for inference.",
+      "statusDetail": "Completed prediction application, previously deployed on Render.",
+      "evaluation": [
+        {
+          "label": "R²",
+          "value": "0.8898",
+          "context": "20% held-out test split"
+        },
+        {
+          "label": "RMSE",
+          "value": "0.6794",
+          "context": "Held-out test split"
+        },
+        {
+          "label": "MSE reduction",
+          "value": "12.36%",
+          "context": "Compared with Random Forest on the held-out split"
+        }
+      ],
+      "visual": {
+        "headline": "Features to predictions.",
+        "workflow": [
+          "Features",
+          "Model",
+          "GPA"
+        ],
+        "caption": "Gradient Boosting regression"
+      }
     },
     {
       "id": "axlemetry",
       "title": "Axlemetry",
-      "summary": "18 unit-aware calculators in a deployed Python and Streamlit application.",
-      "description": "A deployed Python/Streamlit application with 18 engineering calculators, unit-aware inputs, linked results, data visualization, and JSON export.",
+      "summary": "A Python/Streamlit toolkit with 18 engineering calculators, unit-aware inputs, and linked results. I implemented the application using collaboratively developed formulas, including selected numerical calculations, input validation, visualization, and JSON export.",
+      "description": "A deployed Python/Streamlit toolkit with unit-aware inputs, linked calculations, data visualization, and JSON export.",
       "categories": [
         "data"
       ],
       "typography": "technical",
       "tags": [
-        "NumPy",
-        "Pandas",
+        "Python",
+        "Streamlit",
         "Pint",
         "Altair"
       ],
       "details": [
-        "Implemented software using collaboratively developed formulas, contributing selected numerical calculations, unit conversion, input validation, and JSON exports.",
-        "Documented validation: 18/18 scalar reference checks, 295 rejected invalid-input cases, 15/22 battery comparisons and 2/2 gearmotor comparisons passing."
+        "Linked calculators share results and support unit-aware input, numerical calculations, visualizations, and JSON export.",
+        "The formulas were developed collaboratively; my contribution focused on software implementation and selected numerical calculations."
       ],
       "metric": {
         "value": "18",
@@ -127,35 +220,73 @@
       },
       "source": "https://github.com/Parthdhage/axlemetry",
       "live": "https://axlemetry-baja-vehicle-calculation-made-easy.streamlit.app/",
-      "status": "Live app"
+      "status": "Live application",
+      "category": "Python / Engineering tools",
+      "contribution": "Implemented the software using collaboratively developed formulas, contributing numerical calculations, unit conversion, input validation, and JSON exports.",
+      "statusDetail": "Deployed Streamlit application with unit-aware input, linked calculations, visualizations, and JSON export.",
+      "evaluation": [
+        {
+          "label": "Scalar reference checks",
+          "value": "18/18",
+          "context": "Documented checks passing"
+        },
+        {
+          "label": "Invalid inputs",
+          "value": "295",
+          "context": "Documented rejected input cases"
+        },
+        {
+          "label": "Battery comparisons",
+          "value": "15/22",
+          "context": "Documented comparisons passing"
+        },
+        {
+          "label": "Gearmotor comparisons",
+          "value": "2/2",
+          "context": "Documented comparisons passing"
+        }
+      ],
+      "visual": {
+        "headline": "Calculations, connected.",
+        "workflow": [
+          "Inputs",
+          "Units",
+          "Results"
+        ],
+        "caption": "Python / Streamlit toolkit"
+      }
     },
     {
       "id": "varcas",
       "title": "Team VARCAS Website",
-      "summary": "A responsive home for the team’s work, sponsors, and milestones.",
-      "description": "Built the Team VARCAS website to bring our vehicle development journey, technical work, sponsors, and competition milestones together.",
+      "summary": "A responsive, multi-page website bringing Team VARCAS’s technical work, team information, sponsors, and competition milestones together. I built it as the team’s public-facing platform, with layouts for desktop and mobile screens.",
+      "description": "A multi-page website presenting Team VARCAS, its vehicle development, sponsors, and competition participation.",
       "categories": [
         "web"
       ],
       "typography": "product",
       "tags": [
-        "Responsive web",
-        "Team identity",
-        "Project showcase"
+        "React",
+        "CSS",
+        "Responsive web"
       ],
       "details": [
-        "A responsive, multi-page platform for team structure, vehicle development, sponsor visibility, and competition participation. A separate software project alongside my eBAJA electrical work."
+        "Organized the team structure, technical work, sponsor information, and competition participation into a multi-page site."
       ],
       "metric": null,
       "source": "https://github.com/Parthdhage/Teamvarcas",
       "live": "https://teamvarcas.netlify.app/",
-      "status": "Team project"
+      "status": "Live website",
+      "category": "Web development",
+      "contribution": "Built the team’s responsive public website to present its technical work, sponsors, and milestones.",
+      "statusDetail": "Published on Netlify as the team’s public website.",
+      "evaluation": []
     },
     {
       "id": "ebaja",
       "title": "eBAJA Vehicle Electrical System",
-      "summary": "Electrical and control system design, simulation, and integration for an electric ATV.",
-      "description": "Designed and worked on the electrical and control system for Team VARCAS’s electric all-terrain vehicle, covering circuit simulation, system layout, integration, testing, and validation.",
+      "summary": "Electrical and control systems work for Team VARCAS’s electric all-terrain vehicle. My work covered control architecture, Proteus circuit simulation, CATIA layout, embedded C, integration, testing, and validation between March 2025 and March 2026.",
+      "description": "Electrical and control system design, circuit simulation, system layout, integration, testing, and validation for Team VARCAS’s electric all-terrain vehicle.",
       "categories": [
         "hardware"
       ],
@@ -167,13 +298,17 @@
         "Electrical integration"
       ],
       "details": [
-        "Electrical architecture and control flow, including high-voltage and low-voltage interlocks, precharge sequencing, relay logic, and ready-to-drive sound (RTDS).",
-        "Simulated control circuits and fault conditions in Proteus, worked on the system layout in CATIA, and used embedded C for microcontroller interfacing. Contributed to electrical integration, testing, and validation with the vehicle team from March 2025 to March 2026."
+        "Worked on high- and low-voltage interlocks, precharge sequencing, relay logic, and ready-to-drive sound (RTDS).",
+        "Simulated control circuits and fault conditions in Proteus, worked on system layout in CATIA, and used embedded C for microcontroller interfacing."
       ],
       "metric": null,
       "source": "https://www.linkedin.com/in/parthdhage/",
       "live": "",
-      "status": "Team project"
+      "status": "Team project",
+      "category": "Embedded / Electrical systems",
+      "contribution": "Worked on electrical/control design, Proteus simulation, CATIA layout, embedded C, and vehicle integration, testing, and validation.",
+      "statusDetail": "Team VARCAS electrical and control systems work, March 2025–March 2026.",
+      "evaluation": []
     }
   ],
   "credentials": [

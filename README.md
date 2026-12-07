@@ -1,51 +1,42 @@
 # Parth Dhage — Computer Engineering Portfolio
 
-React portfolio for Python applications, machine learning, data tools, and full-stack software. Published through the existing GitHub/Vercel connection.
+A React/Vite portfolio for Python applications, machine learning, data tools, and full-stack software. The complete visual system follows the owner's selected reference, [Ashish Tewari's portfolio](https://ashishtewari.in/), using original code, an illustrated treatment of Parth's own portrait, his project content, and project-specific artwork.
 
-## Run locally
+## Run and deploy
 
-Requires Node.js 22.12+ or 24 LTS.
+Use Node.js 22.12+ or 24 LTS. Run `npm ci`, then `npm run dev`. Production: `npm run build` and `npm run preview`. Vercel uses Vite, `npm run build`, and `dist/` as configured in `vercel.json`.
 
-```sh
-npm ci
-npm run dev
-```
+Before development/build, `scripts/prepare-assets.mjs` prepares the original master resume, favicon, and the selected WebP images. Generated files, dependencies, and environment settings are ignored by Git.
 
-For a production preview:
+## Design and interaction system
 
-```sh
-npm run build
-npm run preview
-```
+The reference was visited directly on desktop and mobile. The implementation carries its orange-and-cream palette, oversized condensed name, layered portrait, split hero, compact scrolling header, large light/dark project showcases, strong section typography, rounded controls, and oversized footer wordmark throughout the portfolio. Its copy, photographs, illustration, source code, testimonials, service promises, and business figures were not imported.
 
-Vercel uses the Vite framework, `npm run build`, and `dist/`, as specified in `vercel.json`. Install dependencies from the committed lockfile. The asset preparation script copies the original master resume, favicon, robots file, and sitemap into the generated public directory before development/build. Generated files and local environment settings are ignored by Git.
+- Inter is the primary typeface; Big Shoulders supplies the hero and footer; IBM Plex Mono handles supporting metadata. Font loading uses swap and system fallbacks.
+- The owner's supplied portrait has a clean editorial cartoon treatment and is an optimized 79 KB illustrated alpha WebP, reused by the hero, small header avatar, and profile panel. Desktop portrait parallax uses transforms; mobile keeps the portrait stationary.
+- Project showcases use adequate two-sentence overviews (about 30–34 words), consistent status labels, verified metrics, and original HTML/CSS workflow illustrations. Each detail view follows Overview, My contribution, Tools & stack, Implementation, Evaluation when applicable, and Project status. Cards and visuals use the same central project data; decorative statistics have been removed. Generous section and panel spacing provides room without removing explanatory content. The software visuals are illustrative project graphics, not screenshots or functioning live demonstrations. VARCAS project photographs come from the existing project assets.
+- The project panels stack during desktop scrolling. Focused panels come forward so their controls remain accessible to keyboard users. Mobile and reduced-motion modes use normal document flow.
+- A full-screen native menu, project details, profile/toolkit, credentials, contact form, and architecture explorer share native modal focus handling, Escape/backdrop closing, and focus restoration.
+- A single liquid pointer controller serves all the heading surfaces. It caches bounds on entry, updates a local elliptical text mask without React pointer renders, and stops requestAnimationFrame after settling or on pointer exit, scrolling, keyboard input, blur, or page visibility changes. It works in the hero, introduction, project titles, practice, profile, experience, résumé, contact, footer, and expanded navigation.
+- Clip-path entrance reveals run once. Observers watch unclipped wrappers so an initially clipped child cannot prevent its reveal. Focused content, reduced motion, pause, and missing clip-path support have visible-content fallbacks.
+- The native pointer is preserved. Touch, save-data, reduced motion, and paused motion disable the liquid effect. The global cursor enhancement is disabled for coarse pointers and keyboard navigation. Image controls add a small View cue.
+- No fake loading counter, scroll takeover, autoplay video, WebGL, full-page pointer mask, background grid, or endless decorative animation is used. Rounded panels are reserved for the hero summary, project showcases, and important actions.
 
-## Implementation
+## Content maintenance
 
-- React with Vite, compiled Tailwind CSS v4, Framer Motion, Lucide icons, and the EmailJS browser SDK.
-- Instrument Serif headings; DM Sans body and product titles; IBM Plex Mono technical titles and metrics. Google Fonts uses `display=swap`, with system fallbacks.
-- Framer Motion handles finite clip-path reveals, architecture controls, project filtering, detail dialogs, experience expansion, mobile navigation, reading progress, and a spring-based cursor halo.
-- Three featured projects appear first. Visitors can reveal all seven, filter by discipline, and open implementation details when needed. Profile/toolkit, credentials, and contact details use accessible native dialogs.
-- Numbered project rows, unboxed profile/credential summaries, plain tool lists, and text links replace repeated cards, badge groups, and decorative icon tiles. Architecture movement happens only when visitors change a scene or separate/collapse its layers. Native scrolling is retained.
-- The hero name has a local liquid ink reveal: a velocity-shaped ellipse exposes an inverted text layer under the mouse. Its layout bounds are cached on entry; pointer updates avoid React renders; requestAnimationFrame stops when the pointer settles, leaves, the page hides, or keyboard navigation starts. Touch, save-data, paused motion, unsupported clip-path, and reduced-motion modes use the regular readable heading. The mask is confined to the name, with no full-page filter, canvas, or WebGL.
-- The pause control persists locally. OS reduced-motion changes take effect without a reload. The cursor halo preserves the native pointer and hides for touch, keyboard, paused animations, and reduced motion.
-- Native dialog modality, explicit keyboard focus cycling, Escape/backdrop close, focus restoration, visible focus states, and a skip link are included. A no-JavaScript fallback exposes the profile, resume, GitHub, and email.
+Edit `src/data.json` for the seven projects, three experience/education entries, six credentials, and complete toolkit. `src/architecture.js` supplies conceptual project-layer explanations. `src/profile.js` selects the owner's portrait. The page is in `src/App.jsx`, reusable components in `src/components/`, and the complete responsive design system in `src/index.css`.
 
-## Content updates
+The seven projects remain in this order: Emotion Detection, AI-Based Data Analyst, Agri-Handshake, Student Performance Predictor, Axlemetry, Team VARCAS Website, and eBAJA Vehicle Electrical System. Three featured projects appear first, with all seven and discipline filters available on demand. The data analyst remains in development; Agri-Handshake remains a team prototype using a local Hardhat network. There is no fabricated client or employment history.
 
-Edit `src/data.json` for projects, experience, skills, and credentials; edit `src/architecture.js` for architecture scene explanations. Components are in `src/components/` and the page is in `src/App.jsx`. Tailwind theme tokens and custom visual rules are in `src/index.css`.
+Team VARCAS experience remains dated March 2025–March 2026. The final eBAJA project preserves Proteus, CATIA, Embedded C, electrical/control architecture, integration, testing, and validation. Computer engineering and software remain the main identity. All six credential titles, issuers, and dates follow the owner-provided LinkedIn screenshot. Three supplied Credly links are preserved; other credentials clearly link to LinkedIn. Avishkar remains a separate milestone.
 
-The seven projects remain in this order: Emotion Detection, AI-Based Data Analyst, Agri-Handshake, Student Performance Predictor, Axlemetry, Team VARCAS Website, and eBAJA Vehicle Electrical System. The first three are initially visible; all seven are available through Show all projects. The data analyst remains in development and Agri-Handshake is a team prototype using a local Hardhat network.
+Only `assets/Parth_Dhage_Master_Resume_Credentials.pdf` is published. Every résumé link refers to this original file, unchanged: SHA-256 `5a4fc0f2ff60be970da195c278c0236eed5fb27f8c0c8c7d3d65206d16768d3c`.
 
-Team VARCAS experience is dated March 2025–March 2026. The final eBAJA project preserves Proteus, CATIA, Embedded C, control/interlock design, electrical integration, testing, and validation. Computer engineering and software remain the primary identity.
-
-All six credential titles, issuers, and dates follow the owner-provided LinkedIn screenshot. The three supplied Credly links are preserved. Other credentials link to the owner's profile with a clear LinkedIn label. The Avishkar Zonal Level Competition is a separate milestone.
-
-Every resume link points to the original `assets/Parth_Dhage_Master_Resume_Credentials.pdf`. No role-specific resume is published. The source PDF is unchanged: SHA-256 `5a4fc0f2ff60be970da195c278c0236eed5fb27f8c0c8c7d3d65206d16768d3c`.
-
-Axlemetry: https://axlemetry-baja-vehicle-calculation-made-easy.streamlit.app/
+Live Axlemetry: https://axlemetry-baja-vehicle-calculation-made-easy.streamlit.app/
 
 Team VARCAS: https://teamvarcas.netlify.app/
+
+Portrait production, exact prompt, and saved asset: [portrait notes](docs/portrait-production.md).
 
 ## EmailJS setup
 
@@ -70,31 +61,8 @@ These three identifiers are public browser configuration. Do not put an EmailJS 
 
 SDK reference: https://www.emailjs.com/docs/sdk/send/
 
-## Design references
+## Verification
 
-The design uses restrained dark surfaces, blue emphasis, real project facts, editorial type, and user-controlled motion. Reddit feedback is anecdotal and was considered alongside UX guidance.
+The production build is verified with installed Chrome, Firefox, and WebKit on Windows at 320, 390, 768, 1024, 1440, and 1920 pixel widths, plus emulated phone touch contexts. Checks cover portrait loading, overflow, global liquid surfaces, idle frame shutdown, full-screen navigation and focus trapping/restoration, project disclosure/filtering/ordering, keyboard access to sticky panels, six credentials, experience details, architecture controls, the original PDF hash, contact validation/draft creation, persisted pause, and live reduced-motion changes.
 
-- https://www.reddit.com/r/webdev/comments/1qs35d7/portfolio_feedback/
-- https://www.reddit.com/r/webdesign/comments/1wvs0vf/looking_for_inspiration_for_my_developer_portfolio/
-- https://ux.stackexchange.com/questions/146889/using-videos-in-a-personal-web-site-how-good-of-an-ux-is-that
-- https://www.nngroup.com/articles/homepage-design-principles/
-- https://developer.apple.com/design/human-interface-guidelines/motion
-- https://www.apple.com/iphone/
-- https://linear.app/
-- https://brittanychiang.com/
-- https://rauno.me/
-- https://dennissnellenberg.com/
-
-## Design audit and performance
-
-The owner’s supplied seven-point reference was used as a review checklist. The site has no purple gradients, decorative pill badges, fake window chrome, background grids, autonomous floating layers, or repeated decorative icon tiles. Project status remains plain text, with enough context to distinguish a prototype from a live application. Only control icons remain. Contact feedback still states whether a draft was prepared or a message was actually accepted by EmailJS.
-
-Clip-path wipes are finite and scoped to headings and project rows. The observer watches an unclipped parent, and the revealed state persists. Reduced-motion and paused modes render the complete content. A CSS feature fallback keeps content visible without clip-path. No scroll takeover or persistent animation loop is used.
-
-Motion/performance references: https://web.dev/articles/animations-guide and https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/clip-path
-
-## Validation
-
-The production build is checked with installed Google Chrome, Firefox, and WebKit on Windows. Checks cover widths from 320 through 1920 pixels; touch and keyboard controls; project disclosure and filters; architecture scenes and layer selection; modal focus handling; credentials; resume integrity; persisted pause and live reduced-motion changes; contact validation and draft generation. No actual email is sent during automated checks. These are browser-engine checks, not tests on physical macOS, Linux, or mobile hardware.
-
-The local Chrome pointer sample used 4× CPU throttling and recorded no layout operations during pointer movement. Animation-frame instrumentation confirmed no pending frame callbacks once the pointer and finite transitions settled. The page has zero autonomous infinite animations. These are synthetic checks on this machine, not guarantees of a frame rate on every phone. Opera desktop is targeted through standard Chromium-compatible features; a native Opera executable was unavailable for direct testing.
+No actual email is sent during automation. The browsers are tested on Windows, not on physical macOS/Linux/mobile hardware. Opera desktop is targeted through standard Chromium-compatible features; a runnable native Opera installation was not available. The local Chrome motion sample uses 4× CPU throttling. Synthetic timings describe this test machine and are not a frame-rate guarantee on every device.
