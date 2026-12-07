@@ -23,7 +23,7 @@ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
 float segment(vec2 p,vec2 a,vec2 b){vec2 d=b-a;float t=clamp(dot(p-a,d)/max(dot(d,d),.0001),0.,1.);return length(p-a-t*d);}
 vec3 ramp(float v){
- vec3 c0=vec3(.9294,.9451,.9294),c1=vec3(.7765,.8353,.7294),c2=vec3(.3412,.4863,.4471),c3=vec3(.0863,.2431,.2745),c4=vec3(.0275,.1059,.1255);
+ vec3 c0=vec3(.13,.30,.33),c1=vec3(.10,.25,.29),c2=vec3(.075,.20,.24),c3=vec3(.04,.14,.18),c4=vec3(.0275,.1059,.1255);
  if(v<.217)return mix(c0,c1,v/.217);
  if(v<.47826)return mix(c1,c2,(v-.217)/.26126);
  if(v<.72826)return mix(c2,c3,(v-.47826)/.25);
@@ -50,15 +50,13 @@ void main(){
   float d=segment(uv*aspect,s.xy*aspect,s.zw*aspect);
   ink+=exp(-d*d/ .004)*uStrength[i];
  }
- float grain=hash(gl_FragCoord.xy+floor(uTime*8.));
+ float grain=hash(gl_FragCoord.xy);
  float hatch=sin((uv.x*1.3+uv.y)*550.);
- float tone=clamp(.15+field*.74-ink*.52+(grain-.5)*.16+hatch*.014,0.,1.);
+ float tone=clamp(.15+field*.74-ink*.52+(grain-.5)*.012+hatch*.001,0.,1.);
  vec3 color=ramp(tone);
  color*=.78+.22*smoothstep(0.,.75,uv.y);
  gl_FragColor=vec4(color,1.);
 }`;
-
-// One decorative field, with a static CSS fallback and a bounded activity budget.
 export default function InkField({ quiet, suspended = false }) {
   const ref = useRef(null);
   const enabled = useSyncExternalStore(subscribe, capable, () => false);
@@ -87,7 +85,7 @@ export default function InkField({ quiet, suspended = false }) {
     canvas.dataset.flow=fluid?'advection':'analytic';
     const debug = gl.getExtension('WEBGL_debug_renderer_info');
     const software = debug && /swiftshader|llvmpipe|software/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
-    const fps = software ? 15 : 30, scale = software ? .3 : .55;
+    const fps = software ? 30 : 60, scale = software ? .3 : .55;
     const strokes = [], vectors = new Float32Array(40), strengths = new Float32Array(10);
     let frame = 0, lastFrame = 0, until = 0, clock = 0, lastTime = 0, previous = null, visible = true, disposed = false;
     const visibleZones = new Set();

@@ -1,6 +1,4 @@
 import { useEffect } from 'react';
-
-// One listener and one settling frame loop for all typographic reveals on the page.
 export default function LiquidPointer({ quiet }) {
   useEffect(() => {
     const media = matchMedia('(hover: hover) and (pointer: fine)');

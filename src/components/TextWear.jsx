@@ -1,4 +1,3 @@
-// A static printed-ink treatment, independent of motion and body-copy legibility.
 export default function TextWear() {
   return <svg className="type-filter-definitions" aria-hidden="true" width="0" height="0"><defs>
     <filter id="type-wear" x="-2%" y="-6%" width="104%" height="112%" colorInterpolationFilters="sRGB">

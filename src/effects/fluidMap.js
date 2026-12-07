@@ -10,14 +10,11 @@ void main(){
  vec4 b=texture2D(uPrevious,back-vec2(0.,uTexel.y)),t=texture2D(uPrevious,back+vec2(0.,uTexel.y));
  vec4 diffused=mix(advected,(l+r+b+t)*.25,.12);
  v=velocity(diffused)*pow(.9,uDt*30.);float dye=diffused.b*pow(.90,uDt*30.);
- // Density gradients curl the advected wake around each pointer impulse.
  v+=vec2(t.b-b.b,l.b-r.b)*.045;
  vec2 delta=(vUv-uPointer.xy)*vec2(uAspect,1.);float force=exp(-dot(delta,delta)*650.)*uImpulse;
  v+=uPointer.zw*force*.24;dye=min(1.,dye+force*.55);
  gl_FragColor=vec4(clamp(v,vec2(-.7),vec2(.7))*.5+vec2(128./255.),dye,1.);
 }`;
-
-// Advected velocity and pigment in two small RGBA8 buffers. No float-texture dependency.
 export function createFluidMap(gl){
   const program=makeProgram(gl,quadVertex,fragment);if(!program)return null;
   const width=192,height=128,targets=[];
