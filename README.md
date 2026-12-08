@@ -15,11 +15,11 @@ Run `npm run build` for a production build and `npm run preview` to inspect it. 
 - `src/index.css` defines layout and responsive typography.
 - `src/effects.css` defines the petrol palette, glass navigation, and text reveals.
 - `src/components/SplitText.jsx` assembles lines from opposing directions with a staggered paper-cut reveal.
-- `src/components/SmoothScroll.jsx` integrates Lenis for desktop wheel scrolling.
-- `src/components/StudioEffects.jsx` renders artwork inside its own DOM elements.
-- `src/components/InkField.jsx` provides the background flow effect.
+- `src/components/ProjectScenes.jsx` draws the seven interactive project illustrations.
+- `src/components/PrintAtmosphere.jsx` adapts the grain layers to screen size and device resources.
+- `src/components/InkField.jsx` provides the pointer-driven background flow.
 
-The desktop wheel scroll uses Lenis 1.3.30. Touch, reduced-motion, and paused modes use native scrolling. Native dialogs preserve focus and keyboard controls. Artwork rendering stops at rest and releases resources when off screen. Text always uses the browser's normal layout. Static texture masks give display type a worn printed finish. Decorative paper objects use vector geometry and bounded scroll movement.
+Scrolling uses native browser input. Text reveals run once on entry. The project demonstration advances only while visible and can be stepped through manually. Reduced motion, the pause switch and data-saving preferences limit decorative movement.
 
 ## Content
 
@@ -33,7 +33,7 @@ The seven projects appear in the following order.
 6. Team VARCAS Website
 7. eBAJA Vehicle Electrical System
 
-Three featured projects appear initially. Visitors can show all seven or filter by discipline. Each project retains its full summary, implementation details, evaluation context, and status.
+The index shows all seven titles together. Visitors can filter by discipline and inspect one project at a time. Each project retains its full summary, implementation details, evaluation context, and status.
 
 Team VARCAS experience covers March 2025 through March 2026. The six credentials link to their supplied verification pages. The Avishkar competition appears as a separate milestone.
 

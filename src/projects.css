@@ -1,0 +1,83 @@
+.work-heading{padding-block:52px 0}
+.work-heading .section-marker{margin-bottom:24px}
+.work-heading .section-title{font-size:clamp(52px,7vw,110px)}
+.work-toolbar{margin-top:28px;padding-block:12px}
+.project-browser{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,1.55fr);gap:clamp(32px,5vw,92px);align-items:start;padding:8px var(--gutter) 72px;max-width:1720px;margin:auto}
+.project-index{border-top:1px solid var(--line)}
+.project-index button{width:100%;display:grid;grid-template-columns:22px 1fr auto;gap:14px;align-items:center;text-align:left;border-bottom:1px solid var(--line);padding:15px 4px;font-size:clamp(17px,1.55vw,26px);font-weight:550;letter-spacing:-.035em;line-height:1.12;transition:color .22s}
+.project-index small,.index-number,.preview-tools,.preview-heading>span,.evidence-list small,.evidence-list h3 span{display:block;font:11px/1.5 var(--font-mono);letter-spacing:0;color:var(--mute)}
+.project-index small{margin-top:5px}
+.project-index button[aria-pressed=true],.project-index button:hover,.project-index button[aria-pressed=true] .index-number{color:var(--accent)}
+.project-index button[aria-pressed=true]{box-shadow:inset 3px 0 var(--accent);padding-left:13px}
+#project-preview{min-width:0}
+.preview-heading,.preview-actions{display:flex;align-items:center;justify-content:space-between;gap:10px 22px;flex-wrap:wrap}
+.preview-heading h3{font-size:clamp(26px,2.65vw,46px);letter-spacing:-.05em;line-height:1.12;font-weight:600}
+.preview-heading>span{text-transform:uppercase}
+.preview-summary,.evidence-list p{font-size:clamp(15px,1.12vw,18px);line-height:1.65;max-width:72ch}
+.preview-tools{margin:12px 0}
+.preview-actions{justify-content:flex-start}
+.preview-actions .paper-link,.evidence-list .paper-link{color:var(--accent)}
+@media(hover:hover){.preview-actions .paper-link:hover,.evidence-list .paper-link:hover{color:var(--ink)}}
+.back-index{display:none}
+.demo{margin:18px 0 14px;background:linear-gradient(108deg,#10333c,#0a252d);border-block:1px solid var(--line)}
+.demo-scene{width:100%;height:clamp(180px,17vw,258px);display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;color:var(--mute)}
+.demo-scene text{fill:currentColor;stroke:none;font:21px var(--font-mono);text-anchor:middle}
+.demo-scene .bold{font-weight:bold;font-size:24px}
+.demo-scene .solid{fill:#0c2931}
+.demo-scene .register,.demo-scene .wire{opacity:.42;stroke-width:1.3}
+.demo-scene .s0,.demo-scene .s1,.demo-scene .s2{transition:color .45s,opacity .45s;opacity:.74}
+.demo[data-step="0"] .s0,.demo[data-step="1"] .s1,.demo[data-step="2"] .s2{color:var(--accent);opacity:1}
+.demo-scene .signal{stroke:var(--accent);stroke-width:3;stroke-dasharray:8 54;animation:transfer 1.65s linear infinite}
+.demo-scene .draw{stroke:var(--accent);stroke-dasharray:340;animation:trace 3.6s ease-in-out infinite}
+.demo-scene .bar,.demo-scene .needle,.demo-scene .gear{transform-box:fill-box;transform-origin:center}
+.demo-scene .bar{transform-origin:bottom;animation:measure 3.6s ease-in-out infinite}
+.demo-scene .needle{transform-origin:bottom left;animation:readout 3.6s ease-in-out infinite}
+.demo-scene .gear{animation:turn 15s linear infinite}
+.demo-scene .s1>g:nth-child(2) .gear{animation-direction:reverse;animation-duration:8.4s}
+.demo-scene .scan{animation:scan 2.8s ease-in-out infinite alternate}
+.demo-scene .bid{animation:offer 4.5s ease-in-out infinite}
+.demo-scene .reflow{transform-box:fill-box;transform-origin:left;animation:reflow 4.2s ease-in-out infinite}
+@keyframes offer{0%,75%,100%{transform:none}35%{transform:translate(8px,-12px)}}
+@keyframes reflow{0%,100%{transform:scaleX(1)}45%{transform:scaleX(.64)}}
+.demo[data-playing=false] .demo-scene *{animation-play-state:paused}
+.demo[data-playing=false] .draw{stroke-dashoffset:0!important}
+@keyframes transfer{to{stroke-dashoffset:-62}}
+@keyframes trace{0%{stroke-dashoffset:340}54%,100%{stroke-dashoffset:0}}
+@keyframes measure{0%,100%{transform:scaleY(1)}42%{transform:scaleY(.48)}}
+@keyframes readout{0%,100%{transform:rotate(0)}45%{transform:rotate(-72deg)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes scan{to{transform:translateY(85px)}}
+.demo figcaption{padding:0 20px 14px}
+.demo-steps{display:flex;align-items:stretch;border-top:1px solid var(--line)}
+.demo-steps button{flex:1;min-height:44px;text-align:left;font:12px var(--font-mono);border-top:2px solid transparent;color:var(--mute)}
+.demo-steps button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.demo-steps .demo-toggle{flex:0 0 44px;text-align:right;color:var(--paper)}
+.demo-caption{display:grid}
+.demo-caption p{grid-area:1/1;font-size:14px;line-height:1.5;transition:opacity .25s}
+.demo-caption p[aria-hidden=true]{opacity:0;visibility:hidden}
+.evidence-list{margin-top:52px;border-top:1px solid var(--line)}
+.evidence-list article{display:grid;grid-template-columns:1fr 1.45fr .68fr;align-items:start;gap:4vw;border-bottom:1px solid var(--line);padding:32px 0}
+.evidence-list h3{display:flex;align-items:baseline;gap:18px;font-size:clamp(22px,2.3vw,39px);font-weight:550;letter-spacing:-.045em;line-height:1.13}
+.evidence-list h3 span{color:var(--accent)}
+.evidence-list small{margin-top:12px}
+.evidence-list button{justify-self:end;text-align:left}
+@media(max-width:850px){
+  .project-browser{grid-template-columns:1fr;gap:32px;padding-bottom:30px}
+  .project-index button{padding-block:11px;gap:9px}
+  .project-index small{font-size:10px;margin-top:2px}
+  .project-index,.project-index button,#project-preview{scroll-margin-top:8px}
+  .back-index{display:block;font:12px var(--font-mono);min-height:44px}
+  .demo-scene{height:auto;max-height:240px}
+  .evidence-list article{grid-template-columns:1fr;gap:14px;padding:24px 0}
+  .evidence-list button{justify-self:start}
+}
+@media(max-width:767px){
+  .work-heading{padding-block:26px 0}.work-heading .section-marker{margin-bottom:18px}
+  .work-heading .work-intro{gap:4px}.work-toolbar{margin-top:7px;gap:10px}
+  .work-count{display:none}.project-filters{gap:0 15px}
+  .project-index button{font-size:17px;padding-block:9px}
+  .preview-heading{gap:6px}.demo figcaption{padding:0 10px 10px}
+  .demo-steps button{font-size:11px}.demo-caption p{font-size:13px}
+  .demo-steps .demo-toggle{text-align:center}
+}
+@media(forced-colors:active){.demo-scene{forced-color-adjust:none}.demo{background:#0c2931;color:white;forced-color-adjust:none}.project-index button[aria-pressed=true]{outline:2px solid Highlight}}

@@ -1,15 +1,21 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import SplitText from './SplitText';
+import data from '../data.json';
 
 const areas = [
-  { title:'Python development', text:'Backend services, numerical tools, and applications built with Python, Flask, FastAPI, and Streamlit.', projects:'Emotion Detection / AI-Based Data Analyst / Axlemetry' },
-  { title:'Machine learning', text:'Text classification, regression, feature engineering, and model evaluation with scikit-learn and XGBoost.', projects:'Emotion Detection / Student Performance Predictor' },
-  { title:'Full-stack web', text:'Responsive React interfaces, REST APIs, databases, and connected application workflows.', projects:'Agri-Handshake / Team VARCAS Website' },
-  { title:'Data applications', text:'CSV profiling, analytical functions, unit-aware calculations, and practical tools for working with data.', projects:'AI-Based Data Analyst / Axlemetry' },
-  { title:'Systems integration', text:'Electrical controls, simulation, and embedded interfacing from my work with Team VARCAS.', projects:'eBAJA Vehicle Electrical System' },
+  ['Python & APIs', 'analyst', 'I built FastAPI endpoints that accept a CSV, report missing values and summarise columns. I wrote 20 tests covering the API, calculations and invalid inputs.', 'Python / FastAPI / Pandas / Pytest'],
+  ['Machine learning', 'emotion', 'I trained XGBoost to distinguish six emotions in text. It reached 90% accuracy on 2,000 validation samples. I also checked precision and recall for each emotion to see where the model struggled.', 'TF-IDF / XGBoost / Flask'],
+  ['Data modelling', 'gpa', 'I compared regression models for student GPA using the same held-out data. Gradient Boosting reduced mean squared error by 12.36% compared with Random Forest. I packaged the model for use in a Flask app.', 'Scikit-learn / Pandas / Flask'],
+  ['Full-stack development', 'agri', 'On a team trading prototype, I worked on the React screens, REST endpoints and database behind crop listings and bids. We connected wallets to escrow contracts on a local test network.', 'React / Express / SQLite / Solidity'],
+  ['Engineering software', 'axlemetry', 'I turned formulas our team developed into 18 linked calculators. A result can feed the next calculation, even when the inputs use different units. Users can inspect plots and export their work as JSON.', 'Streamlit / Pint / Altair'],
+  ['Embedded systems', 'ebaja', 'For Team VARCAS, I simulated control circuits and faults in Proteus, worked on the vehicle layout in CATIA and wrote embedded C for controller interfaces. I helped integrate and test the electrical system on the vehicle.', 'Proteus / CATIA / Embedded C'],
 ];
-export default function CapabilityList({ quiet }) {
-  const [selected,setSelected] = useState(0);
-  return <div className="capability-browser"><div className="capability-list" role="tablist" aria-label="Explore capabilities" aria-orientation="vertical">{areas.map((area,index) => <motion.button type="button" key={area.title} role="tab" id={`capability-tab-${index}`} aria-selected={selected===index} aria-controls={selected===index?'capability-panel':undefined} tabIndex={selected===index?0:-1} onClick={()=>setSelected(index)} onKeyDown={event=>{if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?areas.length-1:(index+(event.key==='ArrowDown'?1:-1)+areas.length)%areas.length;setSelected(next);event.currentTarget.parentElement.querySelectorAll('button')[next].focus();}} ><span className="capability-index">0{index+1}</span><SplitText quiet={quiet}>{area.title}</SplitText><span className="capability-arrow" aria-hidden="true">↗</span></motion.button>)}</div><div className="capability-panel" role="tabpanel" id="capability-panel" aria-labelledby={`capability-tab-${selected}`} tabIndex={0}><motion.div key={selected} initial={quiet?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:quiet?0:.35}}><p>{areas[selected].text}</p><span className="micro">IN THE WORK</span><p className="capability-projects">{areas[selected].projects}</p></motion.div></div></div>;
+
+export default function CapabilityList({ onOpen }) {
+  return <div className="evidence-list">{areas.map(([name,id,description,tools],i)=>{
+    const project=data.projects.find(p=>p.id===id);
+    return <article key={id}>
+      <h3><span>0{i+1}</span>{name}</h3>
+      <div><p>{description}</p><small>{tools}</small></div>
+      <button className="paper-link" type="button" onClick={e=>onOpen(project,e.currentTarget)}>{project.title} ↗</button>
+    </article>;
+  })}</div>;
 }

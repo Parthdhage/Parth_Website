@@ -3,7 +3,7 @@
     {
       "id": "emotion",
       "title": "Emotion Detection",
-      "summary": "An NLP application that classifies text into six emotions using TF-IDF and XGBoost. The trained model is served through Flask, with accuracy and per-class metrics evaluated on a separate validation set.",
+      "summary": "What emotion does a sentence express? I trained an XGBoost classifier to choose among six labels and built a Flask app around it. On 2,000 validation examples it reached 90% accuracy, with a macro F1 score of 0.87.",
       "description": "A text classification application using TF-IDF features and XGBoost, with model inference served through Flask.",
       "categories": [
         "ai"
@@ -46,21 +46,26 @@
           "context": "Validation set"
         }
       ],
-      "visual": {
-        "headline": "From language to signal.",
-        "workflow": [
-          "Text",
-          "TF-IDF",
-          "XGBoost",
-          "Emotion"
+      "indexLabel": "Text classification",
+      "demo": [
+        [
+          "Sentence",
+          "An example sentence expresses delight."
         ],
-        "caption": "Six-class text classification"
-      }
+        [
+          "Features",
+          "TF-IDF assigns weights to words before classification."
+        ],
+        [
+          "Prediction",
+          "XGBoost selects one of six labels. Joy is the illustrated example."
+        ]
+      ]
     },
     {
       "id": "analyst",
       "title": "AI-Based Data Analyst",
-      "summary": "A FastAPI backend for CSV upload, dataset profiling, missing-value inspection, and analytical operations. Core data functions and automated tests are implemented; LLM-based function selection through the Groq API is still in development.",
+      "summary": "I built a FastAPI service that reads CSV files, finds missing values and groups data for analysis. I wrote 20 tests for the API and calculations. Choosing functions from natural-language requests is still in development.",
       "description": "A backend application for uploading CSV files, inspecting datasets, and running analytical operations. LLM-based function selection is still in development.",
       "categories": [
         "ai",
@@ -91,20 +96,26 @@
           "context": "API and analytical behaviour"
         }
       ],
-      "visual": {
-        "headline": "A clearer reading of data.",
-        "workflow": [
-          "CSV",
-          "Profile",
-          "Analyze"
+      "indexLabel": "CSV profiling API",
+      "demo": [
+        [
+          "Upload",
+          "The API reads an uploaded CSV file."
         ],
-        "caption": "LLM function selection in development"
-      }
+        [
+          "Inspect",
+          "A column profile flags missing values."
+        ],
+        [
+          "Aggregate",
+          "Grouped values can be compared across categories or time periods."
+        ]
+      ]
     },
     {
       "id": "agri",
       "title": "Agri-Handshake",
-      "summary": "A collaborative agricultural trading prototype connecting farmers and buyers through crop listings, bidding, escrow, and delivery verification. It brings React, REST APIs, SQLite persistence, and wallet-connected smart contracts together on a local Hardhat network.",
+      "summary": "Our team built a prototype where farmers list crops and buyers bid on them. I worked across the React interface, REST API, database and wallet connection. We tested the escrow workflow on a local Hardhat network.",
       "description": "An agricultural trading prototype with farmer and buyer roles, crop listings, bidding, smart contract escrow, and delivery verification.",
       "categories": [
         "web"
@@ -128,20 +139,26 @@
       "contribution": "Contributed to a team-built prototype spanning the React interfaces, REST APIs, persistence, and wallet connectivity.",
       "statusDetail": "Team prototype using Ethereum contracts on a local Hardhat network.",
       "evaluation": [],
-      "visual": {
-        "headline": "Connecting growers and markets.",
-        "workflow": [
-          "Listings",
-          "Bids",
-          "Escrow"
+      "indexLabel": "Crop trading prototype",
+      "demo": [
+        [
+          "List",
+          "A farmer lists a crop for sale."
         ],
-        "caption": "Team prototype / local Hardhat network"
-      }
+        [
+          "Bid",
+          "Buyers submit offers against the listing."
+        ],
+        [
+          "Escrow",
+          "The prototype links escrow to delivery verification on a local network."
+        ]
+      ]
     },
     {
       "id": "gpa",
       "title": "Student Performance Predictor",
-      "summary": "A GPA prediction application built around feature engineering and regression-model comparison. The selected Gradient Boosting model is packaged for Flask inference, with its results reported on a 20% held-out test split.",
+      "summary": "I built a Flask app that estimates GPA from eight engineered features. I compared regression models on a held-out test set. Gradient Boosting achieved an R² of 0.8898 and reduced mean squared error by 12.36% against Random Forest.",
       "description": "A regression project comparing models for GPA prediction, with feature engineering and a Flask inference application.",
       "categories": [
         "ai",
@@ -185,20 +202,26 @@
           "context": "Compared with Random Forest on the held-out split"
         }
       ],
-      "visual": {
-        "headline": "Modeling student performance.",
-        "workflow": [
-          "Features",
-          "Model",
-          "GPA"
+      "indexLabel": "Regression model",
+      "demo": [
+        [
+          "Inputs",
+          "Eight features include three interactions between variables."
         ],
-        "caption": "Gradient Boosting regression"
-      }
+        [
+          "Fit",
+          "The fitted regression model estimates a relationship in the training data."
+        ],
+        [
+          "Estimate",
+          "Flask returns a GPA estimate for a new set of inputs."
+        ]
+      ]
     },
     {
       "id": "axlemetry",
       "title": "Axlemetry",
-      "summary": "A Python/Streamlit toolkit with 18 engineering calculators, unit-aware inputs, and linked results. I implemented the application using collaboratively developed formulas, including selected numerical calculations, input validation, visualization, and JSON export.",
+      "summary": "Our team’s engineering calculations often needed the same inputs in different units. I built a Streamlit app that connects 18 calculators, converts units and passes results between calculations. Users can plot results and export them as JSON.",
       "description": "A deployed Python/Streamlit toolkit with unit-aware inputs, linked calculations, data visualization, and JSON export.",
       "categories": [
         "data"
@@ -246,20 +269,26 @@
           "context": "Documented comparisons passing"
         }
       ],
-      "visual": {
-        "headline": "Engineering, expressed in code.",
-        "workflow": [
-          "Inputs",
+      "indexLabel": "18 linked calculators",
+      "demo": [
+        [
           "Units",
-          "Results"
+          "Enter measurements with their units."
         ],
-        "caption": "Python / Streamlit toolkit"
-      }
+        [
+          "Calculate",
+          "Linked calculators reuse earlier results and convert units."
+        ],
+        [
+          "Export",
+          "Inspect a plot or save the results as JSON."
+        ]
+      ]
     },
     {
       "id": "varcas",
       "title": "Team VARCAS Website",
-      "summary": "A responsive, multi-page website bringing Team VARCAS’s technical work, team information, sponsors, and competition milestones together. I built it as the team’s public-facing platform, with layouts for desktop and mobile screens.",
+      "summary": "I built the public website for Team VARCAS in React. It brings the team roster, engineering work, sponsors and competition milestones into one place. The layouts adapt to desktop and phone screens, and the site runs on Netlify.",
       "description": "A multi-page website presenting Team VARCAS, its vehicle development, sponsors, and competition participation.",
       "categories": [
         "web"
@@ -281,20 +310,26 @@
       "contribution": "Built the team’s responsive public website to present its technical work, sponsors, and milestones.",
       "statusDetail": "Published on Netlify as the team’s public website.",
       "evaluation": [],
-      "visual": {
-        "headline": "A digital home for Team VARCAS.",
-        "workflow": [
-          "Team",
-          "Work",
-          "Sponsors"
+      "indexLabel": "Responsive team website",
+      "demo": [
+        [
+          "Desktop",
+          "The team website groups technical work and competition milestones."
         ],
-        "caption": "Responsive team website"
-      }
+        [
+          "Pages",
+          "Navigation connects the team, projects and sponsor pages."
+        ],
+        [
+          "Mobile",
+          "The same content reflows into a narrower phone layout."
+        ]
+      ]
     },
     {
       "id": "ebaja",
       "title": "eBAJA Vehicle Electrical System",
-      "summary": "Electrical and control systems work for Team VARCAS’s electric all-terrain vehicle. My work covered control architecture, Proteus circuit simulation, CATIA layout, embedded C, integration, testing, and validation between March 2025 and March 2026.",
+      "summary": "From March 2025 to March 2026, I worked on Team VARCAS’s electric all-terrain vehicle. I simulated control circuits in Proteus, worked on the electrical layout in CATIA, wrote embedded C and helped integrate and test the system on the vehicle.",
       "description": "Electrical and control system design, circuit simulation, system layout, integration, testing, and validation for Team VARCAS’s electric all-terrain vehicle.",
       "categories": [
         "hardware"
@@ -317,7 +352,22 @@
       "category": "Embedded / Electrical systems",
       "contribution": "Worked on electrical/control design, Proteus simulation, CATIA layout, embedded C, and vehicle integration, testing, and validation.",
       "statusDetail": "Team VARCAS electrical and control systems work, March 2025–March 2026.",
-      "evaluation": []
+      "evaluation": [],
+      "indexLabel": "Vehicle controls and integration",
+      "demo": [
+        [
+          "Simulate",
+          "Proteus simulations covered control logic and fault conditions."
+        ],
+        [
+          "Integrate",
+          "CATIA layout work and embedded C connected the design to the vehicle."
+        ],
+        [
+          "Test",
+          "We checked the integrated electrical controls on the vehicle."
+        ]
+      ]
     }
   ],
   "credentials": [

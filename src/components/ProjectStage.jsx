@@ -1,17 +1,45 @@
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import ChoiceTabs from './ChoiceTabs';
+import { useRef, useState } from 'react';
 import ProjectArtwork from './ProjectArtwork';
 
-const views = [{ label: 'Overview' }, { label: 'Build' }, { label: 'Results' }];
-export default function ProjectStage({ project, quiet }) {
-  const [selected, setSelected] = useState(0);
-  return <div className={`project-stage stage-${project.id}`}>
-    <div className="project-stage-view">
-      <AnimatePresence mode="wait" initial={false}><motion.div key={selected} role="tabpanel" id={`stage-${project.id}-panel-${selected}`} aria-labelledby={`stage-${project.id}-tab-${selected}`} tabIndex={0} initial={quiet ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{opacity:0}} transition={{ duration: quiet ? 0 : .4, ease: [.16,1,.3,1] }}>
-        {selected === 0 ? <ProjectArtwork project={project} /> : selected === 1 ? <div className="stage-notes"><span className="micro">IMPLEMENTATION NOTES</span>{project.details.map((detail,index) => <p key={index}><span className="note-number">0{index+1}</span>{detail}</p>)}</div> : <div className="stage-results"><span className="micro">{project.id === 'analyst' ? 'TESTING & CURRENT STATUS' : project.id === 'axlemetry' ? 'DOCUMENTED CHECK RESULTS' : 'RESULTS & CURRENT STATUS'}</span>{project.evaluation?.length ? <div className="stage-metrics">{project.evaluation.map(item => <div key={item.label}><strong>{item.value}</strong><span>{item.label}</span><p>{item.context}</p></div>)}</div> : <strong className="stage-status">{project.status}</strong>}<p>{project.statusDetail}</p></div>}
-      </motion.div></AnimatePresence>
+export default function ProjectStage({ projects, all, quiet, onOpen }) {
+  const [choice, choose] = useState(null);
+  const panel = useRef(null);
+  const list = useRef(null);
+  const project = projects.find(item => item.id === choice) || projects[0];
+  if (!project) return null;
+
+  function select(id) {
+    choose(id);
+    if (matchMedia('(max-width: 850px)').matches) {
+      requestAnimationFrame(() => {
+        panel.current?.focus({ preventScroll: true });
+        panel.current?.scrollIntoView({ block: 'start' });
+      });
+    }
+  }
+
+  return <div className="project-browser">
+    <div className="project-index" ref={list} role="group" aria-label="Choose a project">
+      {projects.map(item => <button key={item.id} type="button" aria-pressed={item === project}
+        aria-controls="project-preview" onClick={() => select(item.id)}>
+        <span className="index-number">{String(all.indexOf(item)+1).padStart(2,'0')}</span>
+        <span>{item.title}<small>{item.indexLabel}</small></span>
+        <span aria-hidden="true">{item === project ? '↘' : '↗'}</span>
+      </button>)}
     </div>
-    <ChoiceTabs items={views} selected={selected} onSelect={index=>{if(index===selected)return;setSelected(index);}} prefix={`stage-${project.id}`} label={`${project.title} preview`} className="media-strip" />
+    <article id="project-preview" ref={panel} tabIndex={-1} aria-labelledby="preview-title" data-project={project.id}>
+      <div className="preview-heading"><h3 id="preview-title">{project.title}</h3><span>{project.status}</span></div>
+      <ProjectArtwork key={project.id} project={project} quiet={quiet}/>
+      <p className="preview-summary">{project.summary}</p>
+      <p className="preview-tools">{project.tags.join('  /  ')}</p>
+      <div className="preview-actions">
+        <button type="button" className="paper-link" onClick={e=>onOpen(project,e.currentTarget)}>Explore project ↗</button>
+        {project.live && <a className="paper-link" href={project.live} target="_blank" rel="noopener noreferrer">{project.id==='axlemetry'?'Try Axlemetry live':'Visit website'} ↗</a>}
+        <button type="button" className="back-index" onClick={()=>{
+          list.current.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+          list.current.scrollIntoView({block:'start'});
+        }}>Project index ↑</button>
+      </div>
+    </article>
   </div>;
 }

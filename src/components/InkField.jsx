@@ -15,7 +15,7 @@ const fragment = `
 precision mediump float;
 uniform vec2 uResolution;
 uniform float uTime;
-uniform float uScroll;
+
 uniform sampler2D uFlow;
 uniform vec4 uStrokes[10];
 uniform float uStrength[10];
@@ -34,7 +34,7 @@ void main(){
  vec2 p=uv*aspect;
  vec4 flow=texture2D(uFlow,uv);p+=(flow.rg-vec2(128./255.))*.65;
  p+=.16*vec2(noise(p*2.4+uTime*.035),noise(p*2.4+8.3-uTime*.028));
- p.y+=uScroll*.035;
+
  float first=10.,second=10.;
  for(int i=0;i<8;i++){
   float k=float(i);
@@ -57,13 +57,13 @@ void main(){
  color*=.78+.22*smoothstep(0.,.75,uv.y);
  gl_FragColor=vec4(color,1.);
 }`;
-export default function InkField({ quiet, suspended = false }) {
+export default function InkField({ quiet }) {
   const ref = useRef(null);
   const enabled = useSyncExternalStore(subscribe, capable, () => false);
   useEffect(() => {
     const canvas = ref.current;
     canvas.dataset.mode = 'static';
-    if (!enabled || quiet || suspended) return;
+    if (!enabled || quiet) return;
     const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
     if (!gl) return;
     function shader(type, source) {
@@ -78,7 +78,7 @@ export default function InkField({ quiet, suspended = false }) {
     gl.useProgram(program);
     const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gl.STATIC_DRAW);
     const location = gl.getAttribLocation(program, 'aPosition'); gl.enableVertexAttribArray(location); gl.vertexAttribPointer(location, 2, gl.FLOAT, false, 0, 0);
-    const uniform = Object.fromEntries(['uResolution','uTime','uScroll','uFlow','uStrokes[0]','uStrength[0]'].map(key => [key, gl.getUniformLocation(program,key)]));
+    const uniform = Object.fromEntries(['uResolution','uTime','uFlow','uStrokes[0]','uStrength[0]'].map(key => [key, gl.getUniformLocation(program,key)]));
     const fluid=createFluidMap(gl),pointerVector=new Float32Array([.5,.5,0,0]);let impulse=0;
     const neutral=fluid?null:makeTexture(gl,null);
     if(neutral)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,0,255]));
@@ -98,7 +98,7 @@ export default function InkField({ quiet, suspended = false }) {
         const texture=fluid?.step(dt*.001||1/fps,pointerVector,impulse,innerWidth/innerHeight)||neutral;gl.useProgram(program);gl.viewport(0,0,canvas.width,canvas.height);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,2,gl.FLOAT,false,0,0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.uniform1i(uniform.uFlow,0);impulse=0;
         vectors.fill(0); strengths.fill(0);
         strokes.forEach((stroke,index) => { vectors.set(stroke.points,index*4);strengths[index]=Math.max(0,1-(now-stroke.time)/1000); });
-        gl.uniform2f(uniform.uResolution,canvas.width,canvas.height);gl.uniform1f(uniform.uTime,clock);gl.uniform1f(uniform.uScroll,scrollY/innerHeight);
+        gl.uniform2f(uniform.uResolution,canvas.width,canvas.height);gl.uniform1f(uniform.uTime,clock);
         gl.uniform4fv(uniform['uStrokes[0]'],vectors);gl.uniform1fv(uniform['uStrength[0]'],strengths);gl.drawArrays(gl.TRIANGLES,0,6);
       }
       if(now<until) frame=requestAnimationFrame(render);
@@ -116,7 +116,7 @@ export default function InkField({ quiet, suspended = false }) {
       pointerVector.set([...point,Math.max(-1,Math.min(1,(point[0]-previous.point[0])*30)),Math.max(-1,Math.min(1,(point[1]-previous.point[1])*30))]);impulse=1;
       strokes.unshift({points:[...previous.point,...point],time:now});if(strokes.length>10)strokes.pop();previous={point,time:now};wake();
     }
-    function scroll() { previous=null;wake(650); }
+    function scroll() { previous=null; }
     function visibility() { if(document.hidden)stop();else wake(400); }
     const observer = new IntersectionObserver(entries => { for(const entry of entries){if(entry.isIntersecting)visibleZones.add(entry.target);else visibleZones.delete(entry.target);}visible=visibleZones.size>0;if(visible)wake(500);else stop(); });
     document.querySelectorAll('[data-ink-zone]').forEach(zone=>observer.observe(zone));
@@ -125,6 +125,6 @@ export default function InkField({ quiet, suspended = false }) {
     window.addEventListener('pointermove',pointer,{passive:true});window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',resize,{passive:true});window.addEventListener('blur',stop);document.addEventListener('visibilitychange',visibility);
     resize();wake(2000);
     return () => { disposed=true;stop();observer.disconnect();fluid?.dispose();if(neutral)gl.deleteTexture(neutral);canvas.dataset.mode='static';canvas.removeEventListener('webglcontextlost',lost);window.removeEventListener('pointermove',pointer);window.removeEventListener('scroll',scroll);window.removeEventListener('resize',resize);window.removeEventListener('blur',stop);document.removeEventListener('visibilitychange',visibility);gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs); };
-  }, [enabled,quiet,suspended]);
-  return <div className="ink-field" aria-hidden="true"><canvas ref={ref} /><div className="ink-grain" /></div>;
+  }, [enabled,quiet]);
+  return <div className="ink-field" aria-hidden="true"><canvas ref={ref} /></div>;
 }
