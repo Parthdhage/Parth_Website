@@ -1,4 +1,16 @@
 @import "tailwindcss";
+@font-face {
+  font-family: Inter;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
 @theme {
  --color-ink:#102f37;--color-panel:#10272d;--color-edge:#d8e7e733;--color-muted:#a8c1c5;--color-accent:#f2ff3d;
  --font-sans:'Inter',Arial,sans-serif;--font-display:'Inter',Arial,sans-serif;--font-mono:'IBM Plex Mono',Consolas,monospace;

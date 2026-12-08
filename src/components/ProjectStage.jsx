@@ -28,7 +28,7 @@ export default function ProjectStage({ projects, all, quiet, onOpen }) {
         <span aria-hidden="true">{item === project ? '↘' : '↗'}</span>
       </button>)}
     </div>
-    <article id="project-preview" ref={panel} tabIndex={-1} aria-labelledby="preview-title" data-project={project.id}>
+    <article key={project.id} id="project-preview" ref={panel} tabIndex={-1} aria-labelledby="preview-title" data-project={project.id}>
       <div className="preview-heading"><h3 id="preview-title">{project.title}</h3><span>{project.status}</span></div>
       <ProjectArtwork key={project.id} project={project} quiet={quiet}/>
       <p className="preview-summary">{project.summary}</p>

@@ -3,6 +3,10 @@ import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 mkdirSync(new URL('public/assets/', root), { recursive: true });
+for (const font of ['@fontsource-variable/inter', '@fontsource/ibm-plex-mono']) {
+  const name = font.split('/')[1];
+  copyFileSync(new URL(`node_modules/${font}/LICENSE`, root), new URL(`public/assets/${name}-license.txt`, root));
+}
 for (const obsolete of ['varcas-team-v1.webp', 'varcas-team.jpg', 'parth-portrait-v1.webp']) rmSync(new URL(`public/assets/${obsolete}`, root), { force: true });
 const coreAssets = [
   'print-wear.svg', 'paper-grain.svg', 'favicon.svg', 'parth-portrait-illustrated-v2.webp',

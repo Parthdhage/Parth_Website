@@ -1,12 +1,27 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App';
 import './index.css';
 import './effects.css';
 import './projects.css';
 import './enhancements.css';
 
 const CaseStudy = lazy(() => import('./components/CaseStudy'));
+const App = lazy(() => import('./App'));
 const project = window.location.pathname.match(/^\/projects\/([a-z]+)\/?$/)?.[1];
 
-createRoot(document.getElementById('root')).render(project ? <Suspense fallback={<main className="case-page">Loading project…</main>}><CaseStudy id={project} /></Suspense> : <App />);
+function InitialAnchor() {
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+    }
+  }, []);
+  return null;
+}
+
+createRoot(document.getElementById('root')).render(
+  <Suspense fallback={<main className="case-page" role="status">Loading portfolio…</main>}>
+    {project ? <CaseStudy id={project}/> : <App/>}
+    <InitialAnchor/>
+  </Suspense>
+);

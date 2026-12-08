@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import ArchitectureBoard from './ArchitectureBoard';
 import EmotionDemo from './EmotionDemo';
 import ProjectWalkthrough from './ProjectWalkthrough';
@@ -27,23 +27,52 @@ function manuallyPaused() {
   catch { return false; }
 }
 
-function ModelResults({ id }) {
-  if (id === 'emotion') return <div className="matrix-wrap">
+function ConfusionMatrix() {
+  const [percent, setPercent] = useState(false);
+  const [selected, setSelected] = useState(0);
+  const totals = confusion.matrix.map(row => row.reduce((sum, value) => sum + value, 0));
+  const row = confusion.matrix[selected];
+  const correct = row[selected];
+  const total = totals[selected];
+  const missed = row.map((value, index) => ({ value, index })).filter(item => item.index !== selected)
+    .sort((a, b) => b.value - a.value)[0];
+  return <>
+    <div className="enhance-actions" role="group" aria-label="Confusion matrix units">
+      <button className="subtle-button" aria-pressed={!percent} onClick={() => setPercent(false)}>Counts</button>
+      <button className="subtle-button" aria-pressed={percent} onClick={() => setPercent(true)}>Row percentages</button>
+    </div>
+    <div className="matrix-wrap">
     <table className="confusion-matrix">
       <caption>Confusion matrix · 2,000 validation samples. Rows are actual labels. Columns are predicted labels.</caption>
       <thead><tr><th scope="col">Actual</th>{confusion.labels.map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
-      <tbody>{confusion.matrix.map((row, index) => <tr key={confusion.labels[index]}>
-        <th scope="row">{confusion.labels[index]}</th>
-        {row.map((value, column) => <td key={confusion.labels[column]} data-correct={index === column}>{value}</td>)}
+      <tbody>{confusion.matrix.map((row, index) => <tr key={confusion.labels[index]} data-selected={selected === index}>
+        <th scope="row"><button aria-pressed={selected === index} onClick={() => setSelected(index)}>{confusion.labels[index]}</button></th>
+        {row.map((value, column) => <td key={confusion.labels[column]} data-correct={index === column}
+          style={{ backgroundColor: `rgb(162 191 72 / ${.32 * Math.sqrt(value / totals[index])})` }}>
+          {percent ? (100 * value / totals[index]).toFixed(1) + '%' : value}
+        </td>)}
       </tr>)}</tbody>
     </table>
-  </div>;
+    </div>
+    <p aria-live="polite">Select an emotion to inspect its errors. The model identified {correct} of {total} {confusion.labels[selected]} examples correctly ({(100 * correct / total).toFixed(1)}% recall). Its most frequent mix-up was {confusion.labels[missed.index]} ({missed.value} examples).</p>
+  </>;
+}
+
+function ModelResults({ id }) {
+  const [metric, setMetric] = useState('mse');
+  if (id === 'emotion') return <ConfusionMatrix/>;
   if (id !== 'gpa') return null;
-  const models = [['Random Forest', 0.5266], ['Gradient Boosting', 0.4615]];
+  const error = metric === 'mse';
+  const models = error ? [['Random Forest', .5266], ['Gradient Boosting', .4615]]
+    : [['Random Forest', .8742], ['Gradient Boosting', .8898]];
   return <figure className="model-comparison">
-    <figcaption>Mean squared error on the same held-out split. Lower is better.</figcaption>
+    <figcaption>{error ? 'Mean squared error on the held-out split. Lower is better.' : 'R² on the held-out split. Higher is better.'}</figcaption>
+    <div className="enhance-actions" role="group" aria-label="Regression comparison metric">
+      <button className="subtle-button" aria-pressed={error} onClick={() => setMetric('mse')}>MSE</button>
+      <button className="subtle-button" aria-pressed={!error} onClick={() => setMetric('r2')}>R²</button>
+    </div>
     <ul className="score-list">{models.map(([label, value]) =>
-      <li key={label}><span>{label}</span><meter min="0" max="0.6" value={value} aria-label={label} /><span>{value.toFixed(4)}</span></li>)}</ul>
+      <li key={label}><span>{label}</span><meter min="0" max={error ? .6 : 1} value={value} aria-label={label} /><span>{value.toFixed(4)}</span></li>)}</ul>
     <details>
       <summary>Open the original Random Forest prediction chart</summary>
       <img src="/assets/gpa-notebook-results.png" loading="lazy"
@@ -53,15 +82,25 @@ function ModelResults({ id }) {
 }
 
 export default function CaseStudy({ id }) {
+  const nav = useRef(null);
   const quiet = useSyncExternalStore(subscribe, reduced, () => true) || manuallyPaused();
   const project = data.projects.find(item => item.id === id);
   useEffect(() => {
     if (project) document.title = `${project.title} | Parth Dhage`;
+    const update = () => {
+      const element = nav.current;
+      if (element && element.hasAttribute('data-glass') !== (window.scrollY > 48)) {
+        element.toggleAttribute('data-glass', window.scrollY > 48);
+      }
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
   }, [project]);
   if (!project) return <main className="case-page"><h1>Project not found</h1><a href="/#work">Return to projects</a></main>;
 
   return <main className="case-page" id="main">
-    <nav className="case-nav" aria-label="Project navigation"><a href="/#work">← All projects</a><a href="/">Parth Dhage</a></nav>
+    <nav ref={nav} className="case-nav case-bar" aria-label="Project navigation"><a href="/#work">← All projects</a><a href="/">Parth Dhage</a></nav>
     <header className="case-header">
       <p className="enhance-label">{project.category} · {project.status}</p>
       <h1>{project.title}</h1>
