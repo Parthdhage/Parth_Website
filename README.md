@@ -37,7 +37,7 @@ The index shows all seven titles together. Visitors can filter by discipline and
 
 Team VARCAS experience covers March 2025 through March 2026. The six credentials link to their supplied verification pages. The Avishkar competition appears as a separate milestone.
 
-The resume link serves `assets/Parth_Dhage_Master_Resume_Credentials.pdf`. Its SHA-256 is `5a4fc0f2ff60be970da195c278c0236eed5fb27f8c0c8c7d3d65206d16768d3c`.
+The resume link serves `assets/Parth_Dhage_Master_Resume_Credentials.pdf`. Its SHA-256 is `be4002bbd5b8513215699697a87c1d7ad090f500fac754030f487e8d0c7401e9`.
 
 ## Contact form
 
