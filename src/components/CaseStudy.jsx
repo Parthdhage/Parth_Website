@@ -1,0 +1,108 @@
+import { useEffect, useSyncExternalStore } from 'react';
+import ArchitectureBoard from './ArchitectureBoard';
+import EmotionDemo from './EmotionDemo';
+import ProjectWalkthrough from './ProjectWalkthrough';
+import data from '../data.json';
+import { caseUrl, challenges } from '../portfolio';
+import confusion from '../emotionEvaluation.json';
+
+const scene = { emotion: 'ml', analyst: 'data', agri: 'software', axlemetry: 'vehicle', gpa: 'regression', varcas: 'website', ebaja: 'controls' };
+const clips = {
+  emotion: 'An example sentence goes through the browser classifier and returns a label with scores.',
+  analyst: 'The local FastAPI app profiles a sample CSV and returns the result in Swagger UI.',
+  gpa: 'The local Flask app accepts study and attendance inputs and returns a GPA prediction.',
+  axlemetry: 'The Streamlit toolkit opens a vehicle calculator and displays calculated results.',
+  varcas: 'A scroll through the public Team VARCAS website.',
+  agri: 'A walkthrough of the team prototype’s local React interface.',
+};
+const preference = '(prefers-reduced-motion: reduce)';
+function subscribe(callback) {
+  const query = matchMedia(preference);
+  query.addEventListener('change', callback);
+  return () => query.removeEventListener('change', callback);
+}
+const reduced = () => matchMedia(preference).matches;
+function manuallyPaused() {
+  try { return localStorage.getItem('parth-motion') === 'paused'; }
+  catch { return false; }
+}
+
+function ModelResults({ id }) {
+  if (id === 'emotion') return <div className="matrix-wrap">
+    <table className="confusion-matrix">
+      <caption>Confusion matrix · 2,000 validation samples. Rows are actual labels. Columns are predicted labels.</caption>
+      <thead><tr><th scope="col">Actual</th>{confusion.labels.map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+      <tbody>{confusion.matrix.map((row, index) => <tr key={confusion.labels[index]}>
+        <th scope="row">{confusion.labels[index]}</th>
+        {row.map((value, column) => <td key={confusion.labels[column]} data-correct={index === column}>{value}</td>)}
+      </tr>)}</tbody>
+    </table>
+  </div>;
+  if (id !== 'gpa') return null;
+  const models = [['Random Forest', 0.5266], ['Gradient Boosting', 0.4615]];
+  return <figure className="model-comparison">
+    <figcaption>Mean squared error on the same held-out split. Lower is better.</figcaption>
+    <ul className="score-list">{models.map(([label, value]) =>
+      <li key={label}><span>{label}</span><meter min="0" max="0.6" value={value} aria-label={label} /><span>{value.toFixed(4)}</span></li>)}</ul>
+    <details>
+      <summary>Open the original Random Forest prediction chart</summary>
+      <img src="/assets/gpa-notebook-results.png" loading="lazy"
+        alt="Notebook scatterplot comparing actual and predicted scaled GPA for Random Forest" />
+    </details>
+  </figure>;
+}
+
+export default function CaseStudy({ id }) {
+  const quiet = useSyncExternalStore(subscribe, reduced, () => true) || manuallyPaused();
+  const project = data.projects.find(item => item.id === id);
+  useEffect(() => {
+    if (project) document.title = `${project.title} | Parth Dhage`;
+  }, [project]);
+  if (!project) return <main className="case-page"><h1>Project not found</h1><a href="/#work">Return to projects</a></main>;
+
+  return <main className="case-page" id="main">
+    <nav className="case-nav" aria-label="Project navigation"><a href="/#work">← All projects</a><a href="/">Parth Dhage</a></nav>
+    <header className="case-header">
+      <p className="enhance-label">{project.category} · {project.status}</p>
+      <h1>{project.title}</h1>
+      <p>{project.summary}</p>
+      <div className="enhance-actions">
+        {id === 'emotion' && <a className="primary-button" href="#try-it">Try the model ↓</a>}
+        {project.live && <a className="primary-button" href={project.live}>Open live project ↗</a>}
+        <a className="subtle-button" href={project.source}>{id === 'ebaja' ? 'View experience' : 'View source'} ↗</a>
+      </div>
+    </header>
+    {id === 'emotion' && <section className="enhance-panel" id="try-it"><h2>Try the emotion classifier</h2><EmotionDemo /></section>}
+    {clips[id] && <section className="enhance-panel">
+      <h2>Recorded project preview</h2>
+      <figure>
+        <video className="project-clip" controls playsInline preload="none" poster={`/assets/${id}-preview.webp`}
+          aria-label={`${project.title} screen recording`}>
+          <source src={`/assets/${id}-preview.mp4`} type="video/mp4" />
+        </video>
+        <figcaption>{clips[id]}</figcaption>
+      </figure>
+    </section>}
+    {id === 'ebaja' && <figure className="enhance-panel hardware-preview">
+      <img src="/assets/varcas-vehicle-v1.webp" loading="lazy" alt="3D render of the Team VARCAS eBAJA vehicle" />
+      <figcaption>Team VARCAS eBAJA vehicle design</figcaption>
+    </figure>}
+    <div className="case-grid">
+      <section className="enhance-panel"><h2>Problem</h2><p>{project.description}</p></section>
+      <section className="enhance-panel"><h2>My contribution</h2><p>{project.contribution}</p></section>
+    </div>
+    <section className="enhance-panel"><h2>Architecture</h2><ArchitectureBoard quiet={quiet} initialScene={scene[id]} /></section>
+    <section className="enhance-panel"><h2>Implementation</h2><ProjectWalkthrough project={project} quiet={quiet} /></section>
+    <section className="enhance-panel"><h2>Challenges</h2><p>{challenges[id]}</p></section>
+    <section className="enhance-panel">
+      <h2>Results & status</h2>
+      {project.evaluation.length > 0 && <dl className="evaluation-grid">
+        {project.evaluation.map(item => <div key={item.label}><dt>{item.label}</dt><dd><strong>{item.value}</strong><p>{item.context}</p></dd></div>)}
+      </dl>}
+      <ModelResults id={id} />
+      <p>{project.statusDetail}</p>
+    </section>
+    <nav className="case-nav case-list" aria-label="More case studies">{data.projects.filter(item => item.id !== id).map(item =>
+      <a key={item.id} href={caseUrl(item.id)}>{item.title} ↗</a>)}</nav>
+  </main>;
+}

@@ -23,4 +23,36 @@ export const scenes = {
       { type: 'Analysis', name: 'FastAPI', caption: 'Analytical functions', detail: 'Three analytical functions support six aggregation operations and five time-series frequencies. LLM-based function selection remains in development.' },
     ],
   },
+  vehicle: {
+    project: 'Axlemetry', note: '18 linked calculators',
+    layers: [
+      { type: 'Inputs', name: 'Streamlit', caption: 'Vehicle parameters', detail: 'The UI collects measurements and reuses upstream results across calculators.' },
+      { type: 'Calculation', name: 'Python + Pint', caption: 'Unit-aware calculations', detail: 'Pint normalizes units before the engineering calculations run.' },
+      { type: 'Outputs', name: 'Altair + JSON', caption: 'Charts and export', detail: 'Altair presents calculated data, and JSON export captures results.' },
+    ],
+  },
+  regression: {
+    project: 'Student Performance Predictor', note: 'Held-out test split · 20%',
+    layers: [
+      { type: 'Inputs', name: 'Student features', caption: 'Engineered predictors', detail: 'The notebook prepares features for supervised regression.' },
+      { type: 'Model', name: 'Gradient Boosting', caption: 'GPA regression', detail: 'Gradient Boosting had the lower MSE of the two recorded models.' },
+      { type: 'Inference', name: 'Flask', caption: 'Prediction form', detail: 'Flask maps the form inputs into the inference pipeline.' },
+    ],
+  },
+  website: {
+    project: 'Team VARCAS Website', note: 'Public team website',
+    layers: [
+      { type: 'Content', name: 'Team assets', caption: 'Events, team and sponsors', detail: 'The site groups competition, vehicle and sponsor material.' },
+      { type: 'Interface', name: 'React', caption: 'Reusable components', detail: 'React components assemble the public pages.' },
+      { type: 'Delivery', name: 'Netlify', caption: 'Static site hosting', detail: 'Visitors access the deployed public website through Netlify.' },
+    ],
+  },
+  controls: {
+    project: 'eBAJA Vehicle Electrical System', note: 'Team development and validation',
+    layers: [
+      { type: 'Design', name: 'CATIA + Proteus', caption: 'Layout and circuit simulation', detail: 'The team used layout and circuit simulation to check the system before integration.' },
+      { type: 'Logic', name: 'Embedded C', caption: 'Control sequencing', detail: 'The control logic coordinates interlocks, precharge and the ready-to-drive sequence.' },
+      { type: 'Integration', name: 'Vehicle tests', caption: 'Electrical and control checks', detail: 'Integration tests checked the behavior of electrical and control subsystems.' },
+    ],
+  },
 };

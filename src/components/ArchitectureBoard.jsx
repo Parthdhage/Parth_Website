@@ -18,6 +18,18 @@ export default function ArchitectureBoard({ quiet, initialScene = 'software' }) 
         return <motion.button type="button" key={index} data-layer={index} className="architecture-layer absolute left-4 right-10 top-0 flex h-[122px] flex-col items-start justify-center border px-4 text-left" style={{ zIndex: 3 - index, backgroundColor: ['var(--diagram-top)', 'var(--diagram-middle)', 'var(--diagram-back)'][index], borderColor: selected === index ? 'var(--accent)' : 'var(--diagram-border)' }} initial={{ x, y, rotate: angle }} animate={{ x, y, rotate: angle }} transition={transition} aria-pressed={selected === index} onClick={() => setSelected(index)}><span className="font-mono text-[10px] uppercase tracking-wider text-muted">{layer.type}</span><span className="mt-1.5 text-[25px] font-medium tracking-tight text-[#eff5e9]">{layer.name}</span><span className="mt-1 text-xs text-muted">{layer.caption}</span></motion.button>;
       })}
     </div>
-    <div className="border-t border-edge px-4 py-5"><div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Inspect a layer">{data.layers.map((layer, index) => <button key={layer.name} type="button" className="subtle-button !min-h-11 !px-3 !py-2 !text-xs" aria-pressed={selected === index} aria-label={`Inspect ${layer.name}`} onClick={() => setSelected(index)}>{layer.name}</button>)}</div><p className="font-mono text-xs uppercase text-accent">{data.layers[selected].type} / {data.layers[selected].name}</p><p className="mt-3 text-sm leading-7 text-muted" aria-live="polite">{data.layers[selected].detail}</p><p className="mt-4 text-xs text-muted">{data.note}</p><p className="mt-3 font-mono text-[10px] uppercase tracking-wide text-muted">Illustrative project architecture</p></div>
+    <div className="border-t border-edge px-4 py-5">
+      <div className="architecture-flow" data-quiet={quiet} role="group" aria-label="Inspect the layers in flow order">
+        {data.layers.map((layer, index) => <div className="flow-step" key={layer.name}>
+          {index > 0 && <span className="flow-arrow" aria-hidden="true">→</span>}
+          <button type="button" className="subtle-button !min-h-11 !px-3 !py-2 !text-xs"
+            aria-pressed={selected === index} aria-label={`Inspect ${layer.name}`}
+            onClick={() => setSelected(index)}>{layer.name}</button>
+        </div>)}
+      </div>
+      <p className="font-mono text-xs uppercase text-accent">{data.layers[selected].type} / {data.layers[selected].name}</p>
+      <p className="mt-3 text-sm leading-7 text-muted" aria-live="polite">{data.layers[selected].detail}</p>
+      <p className="mt-4 text-xs text-muted">{data.note}</p>
+    </div>
   </div>;
 }

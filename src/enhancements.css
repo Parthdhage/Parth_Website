@@ -1,0 +1,72 @@
+.typing-intro { min-height: 1.6em; margin: .65rem 0 1rem; color: var(--accent); font: 500 clamp(.9rem, 2vw, 1.2rem)/1.6 'IBM Plex Mono', monospace; }
+.typing-cursor { animation: cursor-blink .9s step-end infinite; }
+@keyframes cursor-blink { 50% { opacity: 0; } }
+.motion-paused .typing-cursor { animation: none; }
+.featured-work { margin: clamp(1.5rem, 4vw, 3rem) 0; position: relative; }
+.enhance-label { font: 500 .78rem/1.5 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .09em; color: var(--accent); }
+.enhance-cards, .case-grid { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); }
+.enhance-cards { margin-top: .8rem; }
+.enhance-card, .enhance-panel { border: 1px solid #355258; background: #0d272f; }
+.enhance-card { display: flex; flex-direction: column; gap: .55rem; padding: clamp(.9rem, 2.5vw, 1.45rem); min-width: 0; }
+.enhance-card strong { color: #f1f3eb; font-size: 1.13rem; letter-spacing: -.02em; }
+.enhance-card svg { display: inline; vertical-align: middle; color: var(--accent); }
+.enhance-card > span:last-child, .enhance-card p { color: #b8c8c4; line-height: 1.55; }
+a.enhance-card:hover, a.enhance-card:focus-visible, .enhance-actions button[aria-pressed=true] { border-color: var(--accent); }
+.enhance-panel { position: relative; padding: clamp(1.1rem, 4vw, 2.4rem); margin: 1.25rem 0; color: #e7eee6; }
+.enhance-panel h2, .enhance-panel h3 { font-weight: 650; letter-spacing: -.025em; }
+.enhance-panel h2 { font-size: clamp(1.35rem, 3vw, 1.85rem); }
+.enhance-panel h3 { font-size: clamp(1.1rem, 2.2vw, 1.55rem); }
+.enhance-panel p { margin: .7rem 0; color: #b8c8c4; line-height: 1.65; }
+.enhance-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin: .75rem 0; }
+.enhance-actions button { display: inline-flex; gap: .4rem; align-items: center; }
+.toolkit-results { display: flex; flex-wrap: wrap; gap: .65rem 1.1rem; padding: .75rem 0 0; color: var(--accent); }
+.dev-terminal summary { display: flex; align-items: center; gap: .6rem; cursor: pointer; }
+.terminal-body { font: .86rem/1.5 'IBM Plex Mono', monospace; margin-top: 1rem; }
+.terminal-output { display: flex; flex-direction: column; gap: .4rem; min-height: 2rem; }
+.terminal-output a { color: var(--accent); }
+.terminal-output > :is(a, p) { animation: terminal-in .18s ease-out; }
+@keyframes terminal-in { from { opacity: 0; transform: translateY(.16rem); } }
+.motion-paused .terminal-output > :is(a, p) { animation: none; }
+.terminal-form { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.terminal-form input, .demo-form textarea { background: #071a20; color: #f1f3eb; border: 1px solid #4b6768; border-radius: .15rem; padding: .6rem; }
+.terminal-form input { flex: 1; min-width: min(100%, 11rem); }
+.achievements img { aspect-ratio: 2/1; object-fit: cover; width: 100%; }
+.credential-badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); gap: .6rem; margin-top: 1rem; }
+.credential-badges a { display: grid; gap: .2rem; height: 100%; padding: .7rem; border: 1px solid #4b6768; }
+.credential-badges a:hover { border-color: var(--accent); }
+.credential-badges span { font: .75rem/1.4 'IBM Plex Mono', monospace; color: var(--accent); }
+.github-activity img { margin: 1rem 0; width: min(100%, 740px); }
+.case-page { --accent: #f2ff3d; max-width: 72rem; margin: 0 auto; padding: 1.25rem clamp(1rem, 4vw, 2.6rem) 3rem; }
+.case-nav { display: flex; justify-content: space-between; gap: .8rem; flex-wrap: wrap; padding: .65rem 0; border-bottom: 1px solid #355258; color: var(--accent); }
+.case-list { justify-content: flex-start; gap: .7rem 1.25rem; border: 0; }
+.case-header { margin: clamp(2rem, 8vw, 5rem) 0 2rem; }
+.case-header h1 { font-size: clamp(2.3rem, 7vw, 6rem); font-weight: 700; line-height: 1; letter-spacing: -.075em; margin: .7rem 0 1.2rem; }
+.case-header > p:nth-of-type(2) { color: #c9d7d2; max-width: 65ch; font-size: 1.11rem; line-height: 1.6; }
+.case-grid .enhance-panel { margin: 0; }
+.case-page .architecture-board { margin-top: .85rem; }
+.demo-form textarea { display: block; width: 100%; resize: vertical; margin: .3rem 0; }
+.demo-form label { display: block; margin-top: 1rem; }
+.score-list { max-width: 35rem; margin: .8rem 0; }
+.score-list li { display: grid; grid-template-columns: minmax(4.2rem, 1fr) 2fr 4.3rem; align-items: center; gap: .6rem; margin: .32rem 0; font-variant-numeric: tabular-nums; }
+.score-list meter { width: 100%; accent-color: var(--accent); }
+.score-list meter::-webkit-meter-optimum-value { background: #b7ca31; }
+.matrix-wrap { overflow-x: auto; margin: 1rem 0; }
+.confusion-matrix { min-width: 30rem; width: 100%; max-width: 48rem; text-align: center; font-variant-numeric: tabular-nums; }
+.confusion-matrix caption { text-align: left; color: #b8c8c4; margin: .45rem 0; }
+.confusion-matrix :is(th, td) { padding: .47rem; border-bottom: 1px solid #355258; }
+.confusion-matrix td[data-correct=true] { background: #33452e; color: var(--accent); font-weight: 650; }
+.model-comparison figcaption { color: #b8c8c4; margin-top: 1rem; }
+.project-clip { margin: .9rem 0 0; display: block; width: min(100%, 55rem); background: #071a20; }
+.project-clip + figcaption { margin-top: .55rem; color: #b8c8c4; font-size: .87rem; }
+.hardware-preview img { max-height: 28rem; width: 100%; object-fit: contain; background: #071a20; }
+.hardware-preview figcaption { margin-top: .55rem; color: #b8c8c4; }
+.architecture-flow, .flow-step { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.architecture-flow { margin-bottom: 1rem; }
+.flow-arrow { color: var(--accent); }
+.architecture-flow[data-quiet=false] .flow-arrow { animation: flow-pulse 2.6s ease-in-out infinite; }
+.architecture-flow[data-quiet=false] .flow-step:last-child .flow-arrow { animation-delay: .4s; }
+@keyframes flow-pulse { 0%, 100% { opacity: .5; } 32% { opacity: 1; transform: translateX(.18rem); } }
+.model-comparison details { margin-top: 1rem; }
+.model-comparison summary { cursor: pointer; color: var(--accent); }
+.model-comparison img { margin-top: .75rem; max-width: 100%; }
+@media (prefers-reduced-motion: reduce) { .typing-cursor { animation: none; } }

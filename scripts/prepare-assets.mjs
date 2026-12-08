@@ -1,10 +1,16 @@
-import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 mkdirSync(new URL('public/assets/', root), { recursive: true });
-for (const obsolete of ['varcas-vehicle-v1.webp', 'varcas-team-v1.webp', 'varcas-team.jpg', 'parth-portrait-v1.webp']) rmSync(new URL(`public/assets/${obsolete}`, root), { force: true });
-for (const file of ['print-wear.svg', 'paper-grain.svg', 'favicon.svg', 'Parth_Dhage_Master_Resume_Credentials.pdf', 'parth-portrait-illustrated-v2.webp']) {
+for (const obsolete of ['varcas-team-v1.webp', 'varcas-team.jpg', 'parth-portrait-v1.webp']) rmSync(new URL(`public/assets/${obsolete}`, root), { force: true });
+const coreAssets = [
+  'print-wear.svg', 'paper-grain.svg', 'favicon.svg', 'parth-portrait-illustrated-v2.webp',
+  'varcas-vehicle-v1.webp', 'varcas-workshop.jpg', 'emotion-model.json', 'gpa-notebook-results.png', 'social-preview.png',
+  'Parth_Dhage_Master_Resume_Credentials.pdf', 'Parth_Dhage_Resume.pdf',
+];
+const previewAssets = readdirSync(new URL('assets/', root)).filter(file => /-preview\.(mp4|webp)$/.test(file));
+for (const file of [...coreAssets, ...previewAssets]) {
   copyFileSync(new URL(`assets/${file}`, root), new URL(`public/assets/${file}`, root));
 }
 for (const file of ['robots.txt', 'sitemap.xml']) {

@@ -7,7 +7,7 @@
     "predev": "node scripts/prepare-assets.mjs",
     "dev": "vite --host 127.0.0.1",
     "prebuild": "node scripts/prepare-assets.mjs",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-project-pages.mjs",
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import ProjectArtwork from './ProjectArtwork';
+import { caseUrl } from '../portfolio';
 
 export default function ProjectStage({ projects, all, quiet, onOpen }) {
   const [choice, choose] = useState(null);
@@ -33,7 +34,8 @@ export default function ProjectStage({ projects, all, quiet, onOpen }) {
       <p className="preview-summary">{project.summary}</p>
       <p className="preview-tools">{project.tags.join('  /  ')}</p>
       <div className="preview-actions">
-        <button type="button" className="paper-link" onClick={e=>onOpen(project,e.currentTarget)}>Explore project ↗</button>
+        <button type="button" className="paper-link" onClick={e=>onOpen(project,e.currentTarget)}>Quick overview ↗</button>
+        <a className="paper-link" href={caseUrl(project.id)}>Read case study ↗</a>
         {project.live && <a className="paper-link" href={project.live} target="_blank" rel="noopener noreferrer">{project.id==='axlemetry'?'Try Axlemetry live':'Visit website'} ↗</a>}
         <button type="button" className="back-index" onClick={()=>{
           list.current.querySelector('[aria-pressed=true]').focus({preventScroll:true});

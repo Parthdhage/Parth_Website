@@ -8,6 +8,8 @@ Use Node.js 22.12 or later. Install dependencies with `npm ci`, then start the d
 
 Run `npm run build` for a production build and `npm run preview` to inspect it. Vercel builds with Vite and serves the `dist` directory.
 
+The build generates a static HTML entry and social metadata for each `/projects/:id` case study. The canonical URL and sitemap use `https://parth-website-tau.vercel.app`.
+
 ## Project structure
 
 - `src/App.jsx` contains the page sections and portfolio dialogs.
@@ -35,9 +37,13 @@ The seven projects appear in the following order.
 
 The index shows all seven titles together. Visitors can filter by discipline and inspect one project at a time. Each project retains its full summary, implementation details, evaluation context, and status.
 
+Emotion Detection, AI-Based Data Analyst and Axlemetry are featured. The Emotion Detection demo lazily loads a JSON export of the original fitted TF-IDF vectorizer and XGBoost trees. The browser predicts locally. Its validation confusion matrix uses the original project's 2,000 validation rows. The GPA case study compares the two reported regressors and includes the notebook's Random Forest prediction chart.
+
 Team VARCAS experience covers March 2025 through March 2026. The six credentials link to their supplied verification pages. The Avishkar competition appears as a separate milestone.
 
 The resume link serves `assets/Parth_Dhage_Master_Resume_Credentials.pdf`. Its SHA-256 is `be4002bbd5b8513215699697a87c1d7ad090f500fac754030f487e8d0c7401e9`.
+
+The header résumé link serves the one-page `assets/Parth_Dhage_Resume.pdf`. Both versions are available in the footer.
 
 ## Contact form
 
