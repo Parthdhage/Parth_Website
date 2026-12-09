@@ -5,7 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#071b20" />
     <meta name="color-scheme" content="dark" />
-    <style>html,body{background:#071b20}</style>
+    <style>
+html,body{background:#071b20;margin:0}
+.portfolio-loading{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#173e43 0%,#071b20 70%);color:#d8e7e7;font-family:Inter,Arial,sans-serif;text-align:center}
+.portfolio-loading::before{content:"";position:absolute;inset:-40px;pointer-events:none;background-image:radial-gradient(circle,#c8e3db 0.7px,transparent 1px),radial-gradient(circle,#e5f77b 0.8px,transparent 1.2px);background-size:43px 53px,79px 91px;background-position:8px 17px,31px 5px;opacity:.17;animation:loader-drift 12s linear infinite}
+.loader-core{position:relative;width:min(84vw,360px);padding:24px}
+.loader-mark{display:block;width:108px;height:108px;margin:0 auto 25px;color:#f2ff3d}
+.loader-orbit{transform-origin:50% 50%;animation:loader-orbit 3s linear infinite}
+.loader-orbit.reverse{animation-direction:reverse;animation-duration:4.5s}
+.loader-word{font-size:clamp(32px,8vw,58px);font-weight:800;letter-spacing:-.075em;line-height:1;margin:0 0 14px;-webkit-mask-image:url('/assets/print-wear.svg');mask-image:url('/assets/print-wear.svg');mask-size:80px 80px}
+.loader-word b{color:#f2ff3d}
+.loader-caption{font:500 11px/1.6 'IBM Plex Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#a8c1c5}
+.loader-track{height:2px;width:min(180px,75%);margin:20px auto 0;background:#294a4e;overflow:hidden}
+.loader-track i{display:block;width:45%;height:100%;background:#f2ff3d;animation:loader-scan 1.4s ease-in-out infinite}
+@keyframes loader-scan{0%{transform:translateX(-105%)}100%{transform:translateX(330%)}}
+@keyframes loader-orbit{to{transform:rotate(360deg)}}
+@keyframes loader-drift{to{transform:translate3d(43px,53px,0)}}
+@media(prefers-reduced-motion:reduce){.portfolio-loading::before,.loader-orbit,.loader-track i{animation:none!important}.loader-track i{transform:translateX(60%)}}
+</style>
     <meta name="description" content="Parth Dhage — Computer Engineering graduate in Pune. Building Python applications, machine learning models, and full-stack software. Explore projects, published research and my master resume." />
     <meta property="og:title" content="Parth Dhage | Computer Engineering · Software, ML & Data" />
     <meta property="og:description" content="Python applications, machine learning models, REST APIs, and full-stack software. Explore projects, experience, and my master resume." />
@@ -19,8 +36,8 @@
     <title>Parth Dhage | Computer Engineering · Software, ML & Data</title>
   </head>
   <body>
-    <div id="root"></div>
-    <noscript><main style="max-width:640px;margin:60px auto;padding:24px;font-family:Arial,sans-serif;line-height:1.7"><h1>Parth Dhage</h1><p>Computer Engineering graduate in Pune, India. I build Python applications, machine learning models, and full-stack software.</p><p>Enable JavaScript to explore the interactive portfolio.</p><p><a href="/assets/Parth_Dhage_Master_Resume_Credentials.pdf">View my master resume</a> · <a href="https://github.com/Parthdhage">GitHub projects</a> · <a href="mailto:dhage.parth82@gmail.com">Email me</a></p></main></noscript>
+    <div id="root"><div class="portfolio-loading" role="status" aria-live="polite"><div class="loader-core"><svg class="loader-mark" viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="46" stroke="#527b7e" stroke-width=".7"/><circle cx="60" cy="60" r="29" stroke="#527b7e" stroke-width=".7"/><g class="loader-orbit"><ellipse cx="60" cy="60" rx="52" ry="22" transform="rotate(-35 60 60)" stroke="currentColor" stroke-width="1.2"/><circle cx="103" cy="31" r="3" fill="currentColor"/></g><g class="loader-orbit reverse"><ellipse cx="60" cy="60" rx="46" ry="19" transform="rotate(50 60 60)" stroke="#9ad7c9" stroke-width=".8"/><circle cx="88" cy="94" r="2.5" fill="#9ad7c9"/></g><circle cx="60" cy="60" r="4" fill="currentColor"/></svg><p class="loader-word" aria-hidden="true">PARTH DHAGE<b>.</b></p><p class="loader-caption">Loading portfolio</p><div class="loader-track" aria-hidden="true"><i></i></div></div></div></div>
+    <noscript><style>.portfolio-loading{display:none}</style><main style="max-width:640px;margin:60px auto;padding:24px;font-family:Arial,sans-serif;line-height:1.7"><h1>Parth Dhage</h1><p>Computer Engineering graduate in Pune, India. I build Python applications, machine learning models, and full-stack software.</p><p>Enable JavaScript to explore the interactive portfolio.</p><p><a href="/assets/Parth_Dhage_Master_Resume_Credentials.pdf">View my master resume</a> · <a href="https://github.com/Parthdhage">GitHub projects</a> · <a href="mailto:dhage.parth82@gmail.com">Email me</a></p></main></noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

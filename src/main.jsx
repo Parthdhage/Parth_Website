@@ -7,6 +7,12 @@ import './enhancements.css';
 
 const CaseStudy = lazy(() => import('./components/CaseStudy'));
 const App = lazy(() => import('./App'));
+// The static loader is visible before the bundle arrives; reuse its markup
+// during route-level Suspense, without imposing a minimum loading time.
+const initialLoader=document.querySelector('#root > .portfolio-loading')?.outerHTML;
+function LoadingScreen(){
+  return initialLoader ? <div dangerouslySetInnerHTML={{__html:initialLoader}}/> : <div className="portfolio-loading" role="status">Loading portfolio…</div>;
+}
 const project = window.location.pathname.match(/^\/projects\/([a-z]+)\/?$/)?.[1];
 
 function InitialAnchor() {
@@ -20,7 +26,7 @@ function InitialAnchor() {
 }
 
 createRoot(document.getElementById('root')).render(
-  <Suspense fallback={<main className="case-page" role="status">Loading portfolio…</main>}>
+  <Suspense fallback={<LoadingScreen/>}>
     {project ? <CaseStudy id={project}/> : <App/>}
     <InitialAnchor/>
   </Suspense>
