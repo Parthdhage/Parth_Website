@@ -36,6 +36,71 @@ function useInteractiveField(ref, quiet) {
     let width=0,height=0,ratio=1,frame=0,last=0,particles=[],px=-1000,py=-1000,tx=-1000,ty=-1000,strength=0,target=0;
     let mobile=false,limited=false,disposed=false,touchId=null,touchStart=null;
     const ripples=[];
+    // Low-resolution velocity and wave fields; particles are passive water tracers.
+    let cols=0,rows=0,spacing=32,water,prev,next,flowX,flowY;
+    let pointerTime=0,oldX=0,oldY=0,clock=0,accumulator=0,energy=0,quality=1,slowFrames=0;
+    let pendingStroke=null;
+    const sampleOut=new Float32Array(3);
+    function fieldResize(){
+      spacing=Math.max(mobile?38:limited?36:28,Math.sqrt(width*height/2600));
+      cols=Math.ceil(width/spacing)+3;rows=Math.ceil(height/spacing)+3;
+      const n=cols*rows;
+      water=new Float32Array(n);prev=new Float32Array(n);next=new Float32Array(n);
+      flowX=new Float32Array(n);flowY=new Float32Array(n);
+      energy=accumulator=0;
+    }
+    function stir(x,y,dx,dy,amount){
+      if(!water)return;
+      const gx=x/spacing+1,gy=y/spacing+1,reach=mobile?2.8:3.8;
+      const speed=Math.hypot(dx,dy),ux=speed>0?dx/speed:0,uy=speed>0?dy/speed:0;
+      for(let j=Math.max(1,Math.floor(gy-reach));j<Math.min(rows-1,Math.ceil(gy+reach));j++){
+        for(let i=Math.max(1,Math.floor(gx-reach));i<Math.min(cols-1,Math.ceil(gx+reach));i++){
+          const rx=i-gx,ry=j-gy,r=Math.hypot(rx,ry),q=Math.max(0,1-r/reach);
+          if(!q)continue;
+          const k=j*cols+i,w=q*q;
+          // Counter-rotating eddies carry particles around and behind the pointer.
+          const side=-rx*uy+ry*ux,swirl=side*amount*.9*w;
+          flowX[k]=clamp(flowX[k]+(dx*.17-ry*swirl)*w,-7,7);
+          flowY[k]=clamp(flowY[k]+(dy*.17+rx*swirl)*w,-7,7);
+          water[k]=clamp(water[k]+w*amount*.22,-4,4);
+        }
+      }
+      energy=1;
+    }
+    function waveStep(){
+      for(let j=1;j<rows-1;j++)for(let i=1;i<cols-1;i++){
+        const k=j*cols+i,h=water[k];
+        const lap=water[k-1]+water[k+1]+water[k-cols]+water[k+cols]-4*h;
+        next[k]=clamp((h+(h-prev[k])*.94+.18*lap)*.987,-5,5);
+        // Diffuse the velocity into adjacent cells while allowing it to decay.
+        flowX[k]=flowX[k]*.946+.009*(flowX[k-1]+flowX[k+1]+flowX[k-cols]+flowX[k+cols]);
+        flowY[k]=flowY[k]*.946+.009*(flowY[k-1]+flowY[k+1]+flowY[k-cols]+flowY[k+cols]);
+      }
+      const temp=prev;prev=water;water=next;next=temp;
+      energy*=.971;
+    }
+    function sample(p){
+      const gx=clamp(p.x/spacing+1,1,cols-2.001),gy=clamp(p.y/spacing+1,1,rows-2.001);
+      const i=Math.floor(gx),j=Math.floor(gy),a=gx-i,b=gy-j,k=j*cols+i;
+      const wa=(1-a)*(1-b),wb=a*(1-b),wc=(1-a)*b,wd=a*b;
+      const fx=flowX[k]*wa+flowX[k+1]*wb+flowX[k+cols]*wc+flowX[k+cols+1]*wd;
+      const fy=flowY[k]*wa+flowY[k+1]*wb+flowY[k+cols]*wc+flowY[k+cols+1]*wd;
+      const gradX=(water[k-1]-water[k+1])*(1-b)+(water[k+cols-1]-water[k+cols+1])*b;
+      const gradY=(water[k-cols]-water[k+cols])*(1-a)+(water[k-cols+1]-water[k+cols+1])*a;
+      sampleOut[0]=fx+gradX*1.7;sampleOut[1]=fy+gradY*1.7;
+      sampleOut[2]=Math.min(1,Math.abs(water[k]*wa+water[k+1]*wb+water[k+cols]*wc+water[k+cols+1]*wd)*.5);
+    }
+    function flushStroke(){
+      if(!pendingStroke)return;
+      const s=pendingStroke;pendingStroke=null;
+      const dx=s.x-s.x0,dy=s.y-s.y0,distance=Math.hypot(dx,dy);
+      if(distance<.4)return;
+      const steps=Math.min(8,Math.max(1,Math.ceil(distance/(spacing*.65))));
+      for(let k=1;k<=steps;k++){
+        const t=k/steps;
+        stir(s.x0+dx*t,s.y0+dy*t,clamp(dx/steps,-24,24),clamp(dy/steps,-24,24),Math.min(1.3,distance/steps*.06));
+      }
+    }
     const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
     const allowed=()=>!quiet&&!reduced.matches&&!connection?.saveData&&!document.hidden;
     function stop(){cancelAnimationFrame(frame);frame=0;last=0;}
@@ -47,10 +112,11 @@ function useInteractiveField(ref, quiet) {
       ratio=Math.min(window.devicePixelRatio||1,mobile||limited?1:1.5,Math.sqrt(1800000/Math.max(1,width*height)));
       canvas.width=Math.max(1,Math.round(width*ratio));canvas.height=Math.max(1,Math.round(height*ratio));
       ctx.setTransform(ratio,0,0,ratio,0,0);
-      const count=mobile?28:limited?40:Math.min(92,Math.max(48,Math.round(width*height/18000)));
+      fieldResize();
+      const count=mobile?36:limited?46:Math.min(112,Math.max(62,Math.round(width*height/15000)));
       particles=Array.from({length:count},(_,i)=>({
         x:Math.random()*width,y:Math.random()*height,vx:0,vy:0,
-        dx:(Math.random()-.5)*.28,dy:(Math.random()-.5)*.32-.13,
+        dx:(Math.random()-.5)*.12,dy:(Math.random()-.5)*.12,phase:Math.random()*Math.PI*2,
         r:.65+Math.random()*1.25,a:.3+Math.random()*.5,accent:i%5===0,
       }));
       sync();
@@ -58,11 +124,19 @@ function useInteractiveField(ref, quiet) {
     function draw(now){
       frame=0;
       if(disposed||!allowed())return;
-      const interval=mobile||limited?1000/30:1000/45;
+      const interval=mobile||limited||quality===0?1000/30:1000/45;
       if(last&&now-last<interval-2){frame=requestAnimationFrame(draw);return;}
+      const started=performance.now();
       const dt=clamp((now-(last||now-16.7))/16.7,.5,2.5);last=now;
       px+=(tx-px)*Math.min(1,.15*dt);py+=(ty-py)*Math.min(1,.15*dt);
       strength+=(target-strength)*Math.min(1,.085*dt);
+      clock+=dt*.011;
+      flushStroke();
+      // Fixed simulation step; do not update an almost motionless field.
+      if(energy>.008){
+        accumulator=Math.min(3,accumulator+dt);
+        while(accumulator>=1){waveStep();accumulator-=1;}
+      }
       clear();
       // Each wave has a finite lifetime and only affects particles near its front.
       for(let i=ripples.length-1;i>=0;i--){
@@ -72,11 +146,11 @@ function useInteractiveField(ref, quiet) {
         wave.progress=wave.age/wave.duration;
         wave.radius=wave.max*wave.progress;
         const fade=Math.pow(1-wave.progress,1.7);
-        ctx.lineWidth=1.3;
         for(let j=0;j<2;j++){
-          const r=wave.radius-j*19;
+          const r=wave.radius-j*24;
           if(r<=0)continue;
-          ctx.strokeStyle=j===0?'rgba(191,239,220,'+fade*.36+')':'rgba(242,255,61,'+fade*.20+')';
+          ctx.lineWidth=j===0?1.5:.9;
+          ctx.strokeStyle='rgba(169,227,215,'+fade*(.27-j*.13)+')';
           ctx.beginPath();ctx.arc(wave.x,wave.y,r,0,Math.PI*2);ctx.stroke();
         }
       }
@@ -89,23 +163,26 @@ function useInteractiveField(ref, quiet) {
       }
       for(const p of particles){
         const dx=p.x-px,dy=p.y-py,d=Math.hypot(dx,dy);
-        if(d<radius&&d>1&&strength>.01){
-          const force=(1-d/radius)*strength*.67*dt;
-          p.vx+=dx/d*force-dy/d*force*.4;p.vy+=dy/d*force+dx/d*force*.4;
-        }
-        let pulse=0;
+        if(energy>.008)sample(p);else sampleOut.fill(0);
+        const coupling=1-Math.exp(-.12*dt);
+        const ambientX=Math.sin(p.y*.008+clock+p.phase)*.23;
+        const ambientY=Math.cos(p.x*.007-clock+p.phase)*.21;
+        p.vx+=(sampleOut[0]+ambientX-p.vx)*coupling;
+        p.vy+=(sampleOut[1]+ambientY-p.vy)*coupling;
+        let pulse=sampleOut[2];
         for(const wave of ripples){
           const wx=p.x-wave.x,wy=p.y-wave.y,dist=Math.hypot(wx,wy);
           const width=mobile?33:46;
           const band=Math.max(0,1-Math.abs(dist-wave.radius)/width);
           if(band>0&&dist>1){
-            const impact=band*(1-wave.progress)*1.45*dt;
+            const signed=Math.sin((wave.radius-dist)/width*Math.PI)*band;
+            const impact=signed*(1-wave.progress)*.95*dt;
             p.vx+=wx/dist*impact;p.vy+=wy/dist*impact;
             pulse=Math.max(pulse,band*(1-wave.progress));
           }
         }
         p.vx=clamp(p.vx,-16,16);p.vy=clamp(p.vy,-16,16);
-        p.vx*=Math.pow(.94,dt);p.vy*=Math.pow(.94,dt);
+        p.vx*=Math.pow(.985,dt);p.vy*=Math.pow(.985,dt);
         p.x+=(p.dx+p.vx)*dt;p.y+=(p.dy+p.vy)*dt;
         if(p.x<-5)p.x=width+5;if(p.x>width+5)p.x=-5;
         if(p.y<-5)p.y=height+5;if(p.y>height+5)p.y=-5;
@@ -117,20 +194,33 @@ function useInteractiveField(ref, quiet) {
           ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*6,p.y-p.vy*6);ctx.stroke();
         }
       }
+      const cost=performance.now()-started;
+      slowFrames=cost>12?slowFrames+1:Math.max(0,slowFrames-1);
+      if(slowFrames>=12&&quality===1){
+        quality=0;
+        if(particles.length>65)particles.length=65;
+      }
       frame=requestAnimationFrame(draw);
     }
-    function sync(){if(allowed()){if(!frame)frame=requestAnimationFrame(draw);}else{stop();clear();target=strength=0;ripples.length=0;}}
+    function sync(){if(allowed()){if(!frame)frame=requestAnimationFrame(draw);}else{stop();clear();target=strength=0;ripples.length=0;pendingStroke=null;pointerTime=0;}}
     function track(e){
       if(!allowed()||e.target.closest?.('dialog[open]'))return;
       if(e.pointerType==='touch'&&e.pointerId!==touchId)return;
       if(e.pointerType!=='mouse'&&e.pointerType!=='pen'&&e.pointerType!=='touch')return;
-      if(target===0&&strength<.05){px=e.clientX;py=e.clientY;}
+      const now=performance.now();
+      if(!pointerTime||now-pointerTime>180||target===0){
+        oldX=e.clientX;oldY=e.clientY;px=e.clientX;py=e.clientY;pendingStroke=null;
+      }
+      if(!pendingStroke)pendingStroke={x0:oldX,y0:oldY,x:e.clientX,y:e.clientY};
+      else{pendingStroke.x=e.clientX;pendingStroke.y=e.clientY;}
+      oldX=e.clientX;oldY=e.clientY;pointerTime=now;
       tx=e.clientX;ty=e.clientY;target=1;
     }
     function ripple(e){
       if(!allowed()||e.target.closest?.('dialog[open]'))return;
       const max=Math.min(Math.hypot(width,height),mobile?410:700);
-      ripples.push({x:e.clientX,y:e.clientY,age:0,duration:mobile?920:1150,max,progress:0,radius:0});
+      stir(e.clientX,e.clientY,0,0,2.4);
+      ripples.push({x:e.clientX,y:e.clientY,age:0,duration:mobile?1100:1450,max,progress:0,radius:0});
       if(ripples.length>(mobile?3:6))ripples.shift();
     }
     function down(e){
