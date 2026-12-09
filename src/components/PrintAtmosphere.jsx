@@ -12,6 +12,16 @@ function flecks(seed,count){
   return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
 }
 const near=flecks(37,88),far=flecks(91,154);
+function sparks(seed,count){
+  let shapes='';
+  const random=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
+  for(let i=0;i<count;i++){
+    const x=Math.floor(random()*640),y=Math.floor(random()*640),r=(.6+random()**2*1.65).toFixed(2);
+    shapes+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(i%4===0?'#f2ff3d':'#b9e9df')+'" opacity="'+(.4+random()*.55).toFixed(2)+'"/>';
+  }
+  return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640">'+shapes+'</svg>')+'")';
+}
+const glow=sparks(213,52);
 
 export default function PrintAtmosphere({quiet}){
   const ref=useRef(null);
@@ -33,5 +43,5 @@ export default function PrintAtmosphere({quiet}){
       document.removeEventListener('visibilitychange',update);
     };
   },[quiet]);
-  return <div className="print-atmosphere" ref={ref} aria-hidden="true" style={{'--near':near,'--far':far}}><span/></div>;
+  return <div className="print-atmosphere" ref={ref} aria-hidden="true" style={{'--near':near,'--far':far,'--sparks':glow}}><span/><i className="atmosphere-sparks"/></div>;
 }

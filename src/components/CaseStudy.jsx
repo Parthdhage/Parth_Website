@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import ArchitectureBoard from './ArchitectureBoard';
+import PrintAtmosphere from './PrintAtmosphere';
 import EmotionDemo from './EmotionDemo';
 import ProjectWalkthrough from './ProjectWalkthrough';
 import data from '../data.json';
@@ -87,19 +88,23 @@ export default function CaseStudy({ id }) {
   const project = data.projects.find(item => item.id === id);
   useEffect(() => {
     if (project) document.title = `${project.title} | Parth Dhage`;
-    const update = () => {
-      const element = nav.current;
-      if (element && element.hasAttribute('data-glass') !== (window.scrollY > 48)) {
-        element.toggleAttribute('data-glass', window.scrollY > 48);
-      }
+    let frame=0,last=-1;
+    const update=()=>{
+      frame=0;
+      const progress=Math.max(0,Math.min(1,window.scrollY/150));
+      if(progress===last)return;
+      last=progress;
+      nav.current?.style.setProperty('--nav-progress',progress.toFixed(4));
     };
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
     update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
+    window.addEventListener('scroll',schedule,{passive:true});
+    return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);};
   }, [project]);
   if (!project) return <main className="case-page"><h1>Project not found</h1><a href="/#work">Return to projects</a></main>;
 
   return <main className="case-page" id="main">
+    <PrintAtmosphere quiet={quiet}/>
     <nav ref={nav} className="case-nav case-bar" aria-label="Project navigation"><a href="/#work">← All projects</a><a href="/">Parth Dhage</a></nav>
     <header className="case-header">
       <p className="enhance-label">{project.category} · {project.status}</p>

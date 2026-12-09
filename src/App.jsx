@@ -74,14 +74,13 @@ export default function App() {
 
   const header=useRef(null),navRef=useRef(null);
   useEffect(()=>{
-    let glass,frame=0;
+    let frame=0,last=-1;
     function update(){
       frame=0;
-      const y=window.scrollY;
-      const next=glass?y>24:y>64;
-      if(next===glass)return;
-      glass=next;
-      header.current?.toggleAttribute('data-glass',glass);
+      const progress=Math.max(0,Math.min(1,window.scrollY/150));
+      if(progress===last)return;
+      last=progress;
+      header.current?.style.setProperty('--nav-progress',progress.toFixed(4));
     }
     function schedule(){if(!frame)frame=requestAnimationFrame(update);}
     update();
@@ -108,15 +107,33 @@ export default function App() {
   useLayoutEffect(()=>{
     const nav=navRef.current;
     if(!nav)return;
+    let hovered=null,focused=null;
+    const position=(link,prefix)=>{
+      if(!link)return;
+      nav.style.setProperty('--'+prefix+'-x',link.offsetLeft+'px');
+      nav.style.setProperty('--'+prefix+'-w',link.offsetWidth+'px');
+    };
     const place=()=>{
       const link=nav.querySelector('[aria-current]');
       nav.toggleAttribute('data-indicator',Boolean(link));
-      if(link){nav.style.setProperty('--nav-x',link.offsetLeft+'px');nav.style.setProperty('--nav-w',link.offsetWidth+'px');}
+      position(link,'nav');
+      const target=hovered||focused;
+      nav.toggleAttribute('data-hover',Boolean(target));
+      position(target,'hover');
     };
-    place();
+    const enter=e=>{hovered=e.target.closest('a');place();};
+    const leave=()=>{hovered=null;place();};
+    const focus=e=>{focused=e.target.closest('a');place();};
+    const blur=e=>{focused=e.relatedTarget instanceof Element&&nav.contains(e.relatedTarget)?e.relatedTarget.closest('a'):null;place();};
     const resize=new ResizeObserver(place);
     resize.observe(nav);
-    return ()=>resize.disconnect();
+    nav.querySelectorAll('a').forEach(link=>resize.observe(link));
+    nav.addEventListener('pointerover',enter);
+    nav.addEventListener('pointerleave',leave);
+    nav.addEventListener('focusin',focus);
+    nav.addEventListener('focusout',blur);
+    place();
+    return ()=>{resize.disconnect();nav.removeEventListener('pointerover',enter);nav.removeEventListener('pointerleave',leave);nav.removeEventListener('focusin',focus);nav.removeEventListener('focusout',blur);nav.removeAttribute('data-hover');};
   },[active]);
   const matching=useMemo(()=>data.projects.filter(project=>filter==='all'||project.categories.includes(filter)),[filter]);
   const openProject=(project,trigger)=>open({kind:'project',project},trigger);
