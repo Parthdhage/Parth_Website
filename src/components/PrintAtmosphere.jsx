@@ -34,7 +34,8 @@ function useInteractiveField(ref, quiet) {
     const ctx=canvas.getContext('2d', {alpha:true});
     if(!ctx)return;
     let width=0,height=0,ratio=1,frame=0,last=0,particles=[],px=-1000,py=-1000,tx=-1000,ty=-1000,strength=0,target=0;
-    let mobile=false,limited=false,disposed=false,touchId=null;
+    let mobile=false,limited=false,disposed=false,touchId=null,touchStart=null;
+    const ripples=[];
     const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
     const allowed=()=>!quiet&&!reduced.matches&&!connection?.saveData&&!document.hidden;
     function stop(){cancelAnimationFrame(frame);frame=0;last=0;}
@@ -63,6 +64,22 @@ function useInteractiveField(ref, quiet) {
       px+=(tx-px)*Math.min(1,.15*dt);py+=(ty-py)*Math.min(1,.15*dt);
       strength+=(target-strength)*Math.min(1,.085*dt);
       clear();
+      // Each wave has a finite lifetime and only affects particles near its front.
+      for(let i=ripples.length-1;i>=0;i--){
+        const wave=ripples[i];
+        wave.age+=dt*16.7;
+        if(wave.age>=wave.duration){ripples.splice(i,1);continue;}
+        wave.progress=wave.age/wave.duration;
+        wave.radius=wave.max*wave.progress;
+        const fade=Math.pow(1-wave.progress,1.7);
+        ctx.lineWidth=1.3;
+        for(let j=0;j<2;j++){
+          const r=wave.radius-j*19;
+          if(r<=0)continue;
+          ctx.strokeStyle=j===0?'rgba(191,239,220,'+fade*.36+')':'rgba(242,255,61,'+fade*.20+')';
+          ctx.beginPath();ctx.arc(wave.x,wave.y,r,0,Math.PI*2);ctx.stroke();
+        }
+      }
       const radius=mobile?104:155;
       if(strength>.015){
         const halo=ctx.createRadialGradient(px,py,0,px,py,radius);
@@ -76,11 +93,23 @@ function useInteractiveField(ref, quiet) {
           const force=(1-d/radius)*strength*.67*dt;
           p.vx+=dx/d*force-dy/d*force*.4;p.vy+=dy/d*force+dx/d*force*.4;
         }
+        let pulse=0;
+        for(const wave of ripples){
+          const wx=p.x-wave.x,wy=p.y-wave.y,dist=Math.hypot(wx,wy);
+          const width=mobile?33:46;
+          const band=Math.max(0,1-Math.abs(dist-wave.radius)/width);
+          if(band>0&&dist>1){
+            const impact=band*(1-wave.progress)*1.45*dt;
+            p.vx+=wx/dist*impact;p.vy+=wy/dist*impact;
+            pulse=Math.max(pulse,band*(1-wave.progress));
+          }
+        }
+        p.vx=clamp(p.vx,-16,16);p.vy=clamp(p.vy,-16,16);
         p.vx*=Math.pow(.94,dt);p.vy*=Math.pow(.94,dt);
         p.x+=(p.dx+p.vx)*dt;p.y+=(p.dy+p.vy)*dt;
         if(p.x<-5)p.x=width+5;if(p.x>width+5)p.x=-5;
         if(p.y<-5)p.y=height+5;if(p.y>height+5)p.y=-5;
-        const nearby=d<radius?Math.max(0,1-d/radius)*strength:0;
+        const nearby=Math.max(pulse,d<radius?Math.max(0,1-d/radius)*strength:0);
         ctx.fillStyle=p.accent?'rgba(242,255,61,'+(p.a*.58+nearby*.32)+')':'rgba(180,231,220,'+(p.a*.44+nearby*.38)+')';
         ctx.beginPath();ctx.arc(p.x,p.y,p.r+nearby*.75,0,Math.PI*2);ctx.fill();
         if(!mobile&&!limited&&nearby>.38){
@@ -90,7 +119,7 @@ function useInteractiveField(ref, quiet) {
       }
       frame=requestAnimationFrame(draw);
     }
-    function sync(){if(allowed()){if(!frame)frame=requestAnimationFrame(draw);}else{stop();clear();target=strength=0;}}
+    function sync(){if(allowed()){if(!frame)frame=requestAnimationFrame(draw);}else{stop();clear();target=strength=0;ripples.length=0;}}
     function track(e){
       if(!allowed()||e.target.closest?.('dialog[open]'))return;
       if(e.pointerType==='touch'&&e.pointerId!==touchId)return;
@@ -98,8 +127,23 @@ function useInteractiveField(ref, quiet) {
       if(target===0&&strength<.05){px=e.clientX;py=e.clientY;}
       tx=e.clientX;ty=e.clientY;target=1;
     }
-    function down(e){if(e.pointerType==='touch')touchId=e.pointerId;track(e);}
-    function up(e){if(e.pointerId===touchId){touchId=null;target=0;}}
+    function ripple(e){
+      if(!allowed()||e.target.closest?.('dialog[open]'))return;
+      const max=Math.min(Math.hypot(width,height),mobile?410:700);
+      ripples.push({x:e.clientX,y:e.clientY,age:0,duration:mobile?920:1150,max,progress:0,radius:0});
+      if(ripples.length>(mobile?3:6))ripples.shift();
+    }
+    function down(e){
+      if(e.pointerType==='touch'){touchId=e.pointerId;touchStart={x:e.clientX,y:e.clientY,time:performance.now()};}
+      else if(e.button===0)ripple(e);
+      track(e);
+    }
+    function up(e){
+      if(e.pointerId===touchId){
+        if(e.type==='pointerup'&&touchStart&&Math.hypot(e.clientX-touchStart.x,e.clientY-touchStart.y)<14&&performance.now()-touchStart.time<500)ripple(e);
+        touchId=null;touchStart=null;target=0;
+      }
+    }
     function leave(e){if(!e.relatedTarget)target=0;}
     function blur(){target=0;touchId=null;}
     const controller=new AbortController(),opts={passive:true,signal:controller.signal};

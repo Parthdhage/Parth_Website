@@ -51,6 +51,12 @@ export default function Hero({ quiet }) {
   }
   return <section ref={root} id="home" className="hero ink-zone" data-ink-zone aria-labelledby="hero-title"
     data-still={quiet || !visible}>
+    <svg className="hero-fluid-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs><filter id="hero-ink-fluid" x="-15%" y="-20%" width="130%" height="140%" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".022 .038" numOctaves="2" seed="17" result="inkNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="inkNoise" scale="13" xChannelSelector="R" yChannelSelector="G"/>
+      </filter></defs>
+    </svg>
     <div className="hero-layout">
       <div className="hero-copy">
         <p className="hero-location">Computer Engineering · Pune, India</p>

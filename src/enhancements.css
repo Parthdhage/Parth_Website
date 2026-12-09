@@ -419,3 +419,11 @@ a.enhance-card:hover, a.enhance-card:focus-visible, .enhance-actions button[aria
 @media(forced-colors:active) {
   .hero .hero-liquid-name > :is(.liquid-base,.liquid-ink) { mask-image:none;-webkit-mask-image:none; }
 }
+
+/* Distort the ink overlay independently of the readable base. */
+.hero-fluid-defs { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }
+.hero .hero-liquid-name .liquid-ink { padding:inherit; }
+.hero .hero-liquid-name[data-liquid-active] .liquid-ink { filter:url(#hero-ink-fluid); color:var(--accent); transition:opacity .16s ease; }
+@media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce),(forced-colors:active) {
+  .hero .hero-liquid-name[data-liquid-active] .liquid-ink { filter:none; }
+}
