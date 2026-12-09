@@ -19,7 +19,7 @@ for (const project of projects) {
     .replace(/(<meta property="og:title" content=")[^"]*/, (_, prefix) => prefix + title)
     .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, (_, prefix) => prefix + description)
     .replace(/(<(?:meta property="og:url" content|link rel="canonical" href)=")[^"]*/g, (_, prefix) => prefix + canonical)
-    .replace(/<noscript>[\s\S]*?<\/noscript>/, `<noscript><main><h1>${escape(project.title)}</h1><p>${description}</p><a href="${escape(project.source)}">Project source or experience</a></main></noscript>`);
+    .replace(/<noscript>[\s\S]*?<\/noscript>/, `<noscript><style>.portfolio-loading{display:none}</style><main><h1>${escape(project.title)}</h1><p>${description}</p><a href="${escape(project.source)}">Project source or experience</a></main></noscript>`);
   writeFileSync(new URL(`projects/${project.id}.html`, output), html);
   locations.push(canonical);
 }
