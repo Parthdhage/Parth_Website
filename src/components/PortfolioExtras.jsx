@@ -17,7 +17,7 @@ const commandLinks = {
   projects: flagshipIds.map(id => [data.projects.find(project => project.id === id).title, caseUrl(id)]),
   skills: [['Explore the toolkit', '#toolkit']],
   contact: [['Email Parth', 'mailto:dhage.parth82@gmail.com'], ['Contact section', '#contact']],
-  resume: [['One-page résumé', shortResume]],
+  resume: [['Download résumé', shortResume]],
   demo: [['Try the emotion classifier', '/projects/emotion#try-it']],
   github: [['GitHub profile', profile]],
 };

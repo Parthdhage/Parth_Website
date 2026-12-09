@@ -1,74 +1,60 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, RotateCcw, Move, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowUpRight, RotateCcw, Move, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 
-const parts = [
-  {id:'battery',label:'01 / ENERGY',title:'Battery & simulation',copy:'From cell-level battery models to system-level energy analysis.',href:'#research',link:'Explore my research'},
-  {id:'control',label:'02 / INTELLIGENCE',title:'Control & software',copy:'The connection between embedded logic, data and engineering tools.',href:'/projects/axlemetry',link:'Explore Axlemetry'},
-  {id:'motor',label:'03 / MOTION',title:'Electric powertrain',copy:'Inspired by the electrical system I worked on with Team VARCAS.',href:'/projects/ebaja',link:'Explore eBAJA'},
+const modes=[
+  {id:'nlp',label:'01 / NLP',title:'Language intelligence',copy:'Text → TF-IDF features → emotion classification. Explore my XGBoost text classifier.',href:'/projects/emotion',link:'Emotion detection',seed:2},
+  {id:'data',label:'02 / DATA',title:'AI-assisted analytics',copy:'CSV data → profiling → analytical functions. Natural-language function selection is in development.',href:'/projects/analyst',link:'AI data analyst',seed:4},
+  {id:'ml',label:'03 / ML',title:'Predictive modelling',copy:'Engineered features → regression model → prediction. Explore my Gradient Boosting GPA project.',href:'/projects/gpa',link:'GPA predictor',seed:6},
 ];
-const edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
-function box(x,y,z,w,h,d){
-  const p=[[x-w/2,y-h/2,z-d/2],[x+w/2,y-h/2,z-d/2],[x+w/2,y+h/2,z-d/2],[x-w/2,y+h/2,z-d/2],[x-w/2,y-h/2,z+d/2],[x+w/2,y-h/2,z+d/2],[x+w/2,y+h/2,z+d/2],[x-w/2,y+h/2,z+d/2]];
-  return edges.map(([a,b])=>[p[a],p[b]]);
-}
-function cylinder(x,y,z,r,length,axis='x',n=16){
-  const ring=offset=>Array.from({length:n},(_,i)=>{
-    const a=i*Math.PI*2/n;
-    return axis==='x'?[x+offset,y+Math.cos(a)*r,z+Math.sin(a)*r]:[x+Math.cos(a)*r,y+offset,z+Math.sin(a)*r];
-  });
-  const a=ring(-length/2),b=ring(length/2);
-  return [...a.map((p,i)=>[p,a[(i+1)%n]]),...b.map((p,i)=>[p,b[(i+1)%n]]),...a.flatMap((p,i)=>i%4===0?[[p,b[i]]]:[])];
-}
-const battery=[...box(-150,0,0,114,82,100),...box(-150,-46,0,114,5,100)];
-for(let x=0;x<4;x++)for(let z=0;z<3;z++)battery.push(...cylinder(-190+x*27,0,-32+z*32,9,57,'y',8));
-const control=[...box(-6,0,0,70,18,90),...box(-6,-17,0,27,13,31)];
-for(let i=0;i<5;i++){
-  const z=-34+i*17;
-  control.push([[-39,-11,z],[-19,-11,z]],[[-19,-11,z],[-19,-11,z*.53]],[[8,-11,z*.53],[24,-11,z*.53]],[[24,-11,z*.53],[24,-11,z]],[[24,-11,z],[29,-11,z]]);
-}
-for(let i=0;i<4;i++)control.push(...box(-25+i*12,-13,-32,7,5,9));
-const motor=[...cylinder(89,0,0,43,58),...cylinder(135,0,0,47,12),...cylinder(161,0,0,29,30),...cylinder(192,0,0,10,48),...cylinder(219,0,0,22,9)];
-for(let i=0;i<8;i++){
-  const a=i*Math.PI/4,y=Math.cos(a)*40,z=Math.sin(a)*40;
-  motor.push([[65,y,z],[112,y,z]],[[135,y,z],[135,y*.63,z*.63]]);
-}
-const models={battery,control,motor};
-const grid=[];
-for(let i=-4;i<=4;i++)grid.push([[-236,63,i*25],[236,63,i*25]],[[i*56,63,-100],[i*56,63,100]]);
-const initial={yaw:-.52,pitch:.48};
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const stageNames=['Input','Features','Model','Output'];
+const counts=[5,9,9,5];
+const nodes=counts.flatMap((count,layer)=>Array.from({length:count},(_,i)=>{
+  const theta=i*Math.PI*2/count+layer*.39;
+  const radius=layer===0||layer===3?66:96;
+  return {id:layer+'-'+i,layer,i,p:[-163+layer*108.7,Math.cos(theta)*radius,Math.sin(theta)*radius]};
+}));
+const connections=nodes.flatMap(a=>nodes.filter(b=>b.layer===a.layer+1).map(b=>({a,b,id:a.id+'>'+b.id})));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const initial={yaw:-.38,pitch:.28};
+const selectedRoute=(seed)=>counts.map((n,layer)=>(seed*(layer+1)+layer*2)%n);
 
 export default function EngineeringObject({quiet}){
+  const [mode,setMode]=useState('nlp');
   const [angle,setAngle]=useState(initial);
-  const [selected,setSelected]=useState('battery');
+  const [selected,setSelected]=useState(null);
   const [hovered,setHovered]=useState(null);
-  const [exploded,setExploded]=useState(true);
+  const [running,setRunning]=useState(false);
   const [dragging,setDragging]=useState(false);
-  const drag=useRef(null),frame=useRef(0),pending=useRef(null);
-  useEffect(()=>()=>cancelAnimationFrame(frame.current),[]);
+  const drag=useRef(null),frame=useRef(0),pending=useRef(null),timer=useRef(0);
+  const info=modes.find(m=>m.id===mode);
+  const route=selectedRoute(info.seed);
   const active=hovered||selected;
-  const info=parts.find(p=>p.id===active)||parts[0];
   const geometry=useMemo(()=>{
-    const shift=id=>exploded?0:id==='battery'?27:id==='motor'?-22:0;
     const a=Math.cos(angle.yaw),b=Math.sin(angle.yaw),c=Math.cos(angle.pitch),d=Math.sin(angle.pitch);
-    // Fit all rotations inside the drawing, including steep pitch angles.
-    const verticalExtent=66*Math.abs(c)+(236*Math.abs(b)+100*Math.abs(a))*Math.abs(d);
-    const scale=Math.min(.99,132/Math.max(1,verticalExtent));
-    function project(p,offset=0){
-      const x=p[0]+offset,y=p[1],z=p[2],depth=-x*b+z*a;
-      return [260+(x*a+z*b)*scale,155+(y*c-depth*d)*scale];
+    function project(p){
+      const [x,y,z]=p,depth=-x*b+z*a;
+      return {x:260+(x*a+z*b)*1.12,y:155+(y*c-depth*d)*1.12,depth:y*d+depth*c};
     }
-    const path=(lines,offset=0)=>lines.map(line=>line.map((p,i)=>(i?'L':'M')+project(p,offset).map(v=>v.toFixed(1)).join(' ')).join('')).join('');
-    const traces=[[-30,30].map(z=>[[-93+shift('battery'),0,z],[-65,0,z],[-65,-11,z*.87],[-42,-11,z*.87]]),[-25,25].map(z=>[[29,-11,z],[49,-11,z],[49,0,z*.76],[60+shift('motor'),0,z*.76]])].flat();
-    return {grid:path(grid),traces:traces.map(line=>path([line])),parts:Object.fromEntries(parts.map(p=>[p.id,path(models[p.id],shift(p.id))])),nodes:Object.fromEntries(parts.map(p=>[p.id,project([p.id==='battery'?-150:p.id==='control'?-6:140,-65,0],shift(p.id))]))};
-  },[angle,exploded]);
+    const points=Object.fromEntries(nodes.map(n=>[n.id,project(n.p)]));
+    const rings=counts.map((n,l)=>{
+      const pts=nodes.filter(node=>node.layer===l).map(node=>points[node.id]);
+      return 'M'+pts.map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1)).join('L')+'Z';
+    });
+    return {points,rings,sorted:[...nodes].sort((a,b)=>points[b.id].depth-points[a.id].depth)};
+  },[angle]);
+  useEffect(()=>()=>{cancelAnimationFrame(frame.current);clearTimeout(timer.current);},[]);
+  useEffect(()=>{if(quiet){clearTimeout(timer.current);setRunning(false);}},[quiet]);
+  const line=(a,b)=>{
+    const p=geometry.points[a.id],q=geometry.points[b.id];
+    return 'M'+p.x.toFixed(1)+' '+p.y.toFixed(1)+'L'+q.x.toFixed(1)+' '+q.y.toFixed(1);
+  };
   function schedule(next){
     pending.current=next;
     if(!frame.current)frame.current=requestAnimationFrame(()=>{frame.current=0;setAngle(pending.current);});
   }
   function down(e){
     if(e.button!==0||!e.isPrimary)return;
-    drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,angle,part:e.target.closest('[data-part]')?.dataset.part,moved:false};
+    drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,angle,node:e.target.closest('[data-node]')?.dataset.node,moved:false};
     e.currentTarget.setPointerCapture(e.pointerId);
     setDragging(true);setHovered(null);
   }
@@ -77,55 +63,67 @@ export default function EngineeringObject({quiet}){
     if(!s||s.id!==e.pointerId)return;
     const dx=e.clientX-s.x,dy=e.clientY-s.y;
     if(Math.hypot(dx,dy)>5)s.moved=true;
-    if(s.moved)schedule({yaw:s.angle.yaw+dx*.009,pitch:clamp(s.angle.pitch+dy*.006,-.65,.9)});
+    if(s.moved)schedule({yaw:s.angle.yaw+dx*.008,pitch:clamp(s.angle.pitch+dy*.005,-.65,.65)});
   }
   function end(e){
     const s=drag.current;
     if(!s||s.id!==e.pointerId)return;
-    if(e.type==='pointerup'&&!s.moved&&s.part)setSelected(s.part);
+    if(e.type==='pointerup'&&!s.moved)setSelected(s.node||null);
     drag.current=null;setDragging(false);
     if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
   }
-  function rotate(dx,dy=0){setAngle(a=>({yaw:a.yaw+dx,pitch:clamp(a.pitch+dy,-.65,.9)}));}
+  function rotate(dx,dy=0){setAngle(a=>({yaw:a.yaw+dx,pitch:clamp(a.pitch+dy,-.65,.65)}));}
   function key(e){
-    const delta={ArrowLeft:[-.14,0],ArrowRight:[.14,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];
+    const delta={ArrowLeft:[-.16,0],ArrowRight:[.16,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];
     if(!delta)return;
     e.preventDefault();rotate(...delta);
   }
-  function reset(){
-    cancelAnimationFrame(frame.current);frame.current=0;pending.current=null;setAngle(initial);setExploded(true);setHovered(null);
+  function pulse(){
+    clearTimeout(timer.current);setSelected(null);setHovered(null);
+    if(quiet){setRunning(false);setSelected('3-'+route[3]);return;}
+    setRunning(true);timer.current=setTimeout(()=>{setRunning(false);setSelected('3-'+route[3]);},2350);
   }
-  return <div className="engineering-object" data-still={quiet} data-dragging={dragging}>
-    <div className="engineering-heading"><span>PD / ENGINEERING LAB</span><span>FIG. 01 — CONCEPT MODEL</span></div>
+  function selectMode(id){clearTimeout(timer.current);setMode(id);setRunning(false);setSelected(null);setHovered(null);}
+  function reset(){cancelAnimationFrame(frame.current);frame.current=0;clearTimeout(timer.current);setAngle(initial);setRunning(false);setSelected(null);setHovered(null);}
+  const activeNode=nodes.find(n=>n.id===active);
+  return <div className="engineering-object neural-object" data-still={quiet} data-dragging={dragging} data-running={running}>
+    <div className="engineering-heading"><span>PD / INTELLIGENCE LAB</span><span>FIG. 01 — NEURAL SIGNAL</span></div>
     <div className="engineering-stage">
-      <svg className="engineering-svg" viewBox="0 0 520 310" role="img" aria-label="Interactive electric powertrain concept. Drag or use the arrow keys to rotate. Select a component using the controls below." tabIndex={0}
+      <svg className="engineering-svg neural-svg" viewBox="0 0 520 310" role="img" aria-label="Interactive conceptual neural network. Drag or use arrow keys to rotate, select a node or send a signal." tabIndex={0}
         onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={()=>{drag.current=null;setDragging(false);}} onKeyDown={key}>
-        <defs><radialGradient id="engineering-glow"><stop stopColor="#326861" stopOpacity=".32"/><stop offset="1" stopColor="#326861" stopOpacity="0"/></radialGradient></defs>
-        <ellipse cx="260" cy="160" rx="248" ry="140" fill="url(#engineering-glow)"/>
-        <path d={geometry.grid} fill="none" stroke="#6b9899" strokeWidth=".55" opacity=".23" pointerEvents="none"/>
-        {geometry.traces.map((d,i)=><path key={i} d={d} fill="none" stroke="#85c7bf" strokeWidth="1.4" strokeDasharray="4 5" pointerEvents="none"/>)}
-        {parts.map(p=><g key={p.id} data-part={p.id} className="engineering-part" data-active={active===p.id}
-          onPointerEnter={e=>{if(e.pointerType==='mouse'&&!drag.current)setHovered(p.id);}}
-          onPointerLeave={()=>setHovered(v=>v===p.id?null:v)}>
-          <path d={geometry.parts[p.id]} fill="none" stroke="transparent" strokeWidth="16"/>
-          <path className="engineering-wire" d={geometry.parts[p.id]} fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none"/>
-          <circle cx={geometry.nodes[p.id][0]} cy={geometry.nodes[p.id][1]} r="3.5" className="engineering-node" pointerEvents="none"/>
-        </g>)}
-        {geometry.traces.map((d,i)=><path key={i} className="engineering-signal" d={d} pathLength="100" fill="none" stroke="#f2ff3d" strokeWidth="2.1" strokeLinecap="round" strokeDasharray="4 96" style={{animationDelay:(-i*.8)+'s'}} pointerEvents="none"/>)}
+        <defs><radialGradient id="neural-field"><stop stopColor="#32766b" stopOpacity=".35"/><stop offset="1" stopColor="#32766b" stopOpacity="0"/></radialGradient></defs>
+        <ellipse cx="260" cy="155" rx="253" ry="145" fill="url(#neural-field)"/>
+        {geometry.rings.map((d,i)=><path key={i} d={d} fill="#143e4545" stroke="#739f9e" strokeWidth=".7" strokeDasharray="3 5" opacity=".55" pointerEvents="none"/>)}
+        {connections.map(edge=>{
+          const routed=edge.a.i===route[edge.a.layer]&&edge.b.i===route[edge.b.layer];
+          const linked=active===edge.a.id||active===edge.b.id;
+          return <path key={edge.id} d={line(edge.a,edge.b)} fill="none" className="neural-edge" data-route={routed} data-linked={linked} pointerEvents="none"/>;
+        })}
+        {connections.filter(edge=>edge.a.i===route[edge.a.layer]&&edge.b.i===route[edge.b.layer]).map(edge=><path key={edge.id} d={line(edge.a,edge.b)} pathLength="100" className="neural-pulse" fill="none" style={{animationDelay:edge.a.layer*.55+'s'}} pointerEvents="none"/>)}
+        {geometry.sorted.map(n=>{
+          const p=geometry.points[n.id],routed=n.i===route[n.layer],highlight=active===n.id;
+          return <g key={n.id} data-node={n.id} data-route={routed} data-highlight={highlight} className="neural-node"
+            onPointerEnter={e=>{if(e.pointerType==='mouse'&&!drag.current)setHovered(n.id);}} onPointerLeave={()=>setHovered(v=>v===n.id?null:v)}>
+            <circle cx={p.x} cy={p.y} r="13" fill="transparent"/>
+            <circle className="neural-node-ring" cx={p.x} cy={p.y} r={highlight?10:7.2} pointerEvents="none"/>
+            <circle className="neural-node-core" cx={p.x} cy={p.y} r={routed?3.6:2.6} pointerEvents="none"/>
+          </g>;
+        })}
       </svg>
-      <div className="engineering-hint"><Move size={13} aria-hidden="true"/> Drag to rotate · Select a component</div>
+      <div className="neural-stages" aria-hidden="true">{stageNames.map(name=><span key={name}>{name}</span>)}</div>
+      <div className="engineering-hint"><Move size={13} aria-hidden="true"/> Drag to rotate · Tap a node · Send a signal</div>
     </div>
-    <div className="engineering-controls" role="group" aria-label="Powertrain components">
-      {parts.map(p=><button type="button" key={p.id} aria-pressed={selected===p.id} onClick={()=>{setSelected(p.id);setHovered(null);}}>{p.label}</button>)}
+    <div className="engineering-controls" role="group" aria-label="AI and ML projects">
+      {modes.map(m=><button type="button" key={m.id} aria-pressed={mode===m.id} onClick={()=>selectMode(m.id)}>{m.label}</button>)}
     </div>
     <div className="engineering-info">
-      <div><h2>{info.title}</h2><p>{info.copy}</p></div>
+      <div><h2>{info.title}</h2><p>{info.copy}</p><p className="neural-status" aria-live="polite">{running?'Signal propagating…':activeNode?stageNames[activeNode.layer]+' / Node '+(activeNode.i+1):'Illustrative network · not a trained model'}</p></div>
       <a href={info.href}>{info.link} <ArrowUpRight size={14} aria-hidden="true"/></a>
     </div>
-    <div className="engineering-tools" role="group" aria-label="Model controls">
+    <div className="engineering-tools" role="group" aria-label="Network controls">
       <button type="button" onClick={()=>rotate(-.28)} aria-label="Rotate left"><ChevronLeft size={17}/></button>
       <button type="button" onClick={()=>rotate(.28)} aria-label="Rotate right"><ChevronRight size={17}/></button>
-      <button type="button" aria-pressed={exploded} onClick={()=>setExploded(v=>!v)}>{exploded?'Compress view':'Explode view'}</button>
+      <button type="button" className="neural-run" onClick={pulse} disabled={running}><Play size={13} aria-hidden="true"/> Send signal</button>
       <button type="button" onClick={reset}><RotateCcw size={13} aria-hidden="true"/> Reset</button>
     </div>
   </div>;

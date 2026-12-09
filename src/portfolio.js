@@ -1,6 +1,6 @@
 export const flagshipIds = ['emotion', 'analyst', 'axlemetry'];
-export const shortResume = '/assets/Parth_Dhage_Resume.pdf';
 export const masterResume = '/assets/Parth_Dhage_Master_Resume_Credentials.pdf';
+export const shortResume = masterResume;
 export const profile = 'https://github.com/Parthdhage';
 export const caseUrl = id => `/projects/${id}`;
 
