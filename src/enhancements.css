@@ -427,3 +427,43 @@ a.enhance-card:hover, a.enhance-card:focus-visible, .enhance-actions button[aria
 @media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce),(forced-colors:active) {
   .hero .hero-liquid-name[data-liquid-active] .liquid-ink { filter:none; }
 }
+
+/* Interactive engineering concept, drawn with responsive SVG rather than a 3D dependency. */
+.engineering-object { min-width:0; width:100%; max-width:660px; margin-inline:auto; color:#d8e7e7; }
+.engineering-heading {display:flex;justify-content:space-between;gap:8px;align-items:center;padding:0 4px 9px;border-bottom:1px solid #a8c1c52e;font:10px/1.5 var(--font-mono,monospace);letter-spacing:.07em;color:var(--mute);}
+.engineering-stage {position:relative;min-width:0;}
+.engineering-svg {width:100%;height:auto;display:block;touch-action:pan-y;cursor:grab;overflow:visible;}
+.engineering-object[data-dragging=true] .engineering-svg {cursor:grabbing;}
+.engineering-wire {stroke:#90bdbb;stroke-width:1.1;opacity:.62;transition:stroke .24s,opacity .24s;}
+.engineering-part[data-active=true] .engineering-wire {stroke:var(--accent);stroke-width:1.4;opacity:.95;}
+.engineering-node {fill:#8bbeb7;transition:fill .2s;}
+.engineering-part[data-active=true] .engineering-node {fill:var(--accent);}
+.engineering-signal {animation:engineering-flow 3.8s linear infinite;}
+@keyframes engineering-flow {to{stroke-dashoffset:-100}}
+.engineering-hint {display:flex;align-items:center;justify-content:center;gap:6px;margin:-8px 0 14px;color:var(--mute);font:10px/1.4 var(--font-mono,monospace);}
+.engineering-controls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+.engineering-controls button,.engineering-tools button {display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:7px 8px;border:1px solid #a8c1c535;border-radius:6px;background:#102f3780;color:var(--paper);font:10px/1.3 var(--font-mono,monospace);cursor:pointer;transition:background .22s,border-color .22s,color .22s;}
+.engineering-controls button[aria-pressed=true],.engineering-controls button:hover,.engineering-tools button:hover {color:var(--accent);border-color:#f2ff3d8c;background:#263c31;}
+.engineering-info {display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:98px;padding:15px 3px;border-bottom:1px solid #a8c1c52e;}
+.engineering-info h2 {font-size:clamp(15px,1.5vw,20px);font-weight:650;line-height:1.3;margin:0 0 5px;}
+.engineering-info p {font-size:12px;line-height:1.5;color:var(--mute);margin:0;max-width:35ch;}
+.engineering-info a {display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;color:var(--accent);font-size:11px;line-height:1.4;}
+.engineering-info a:hover {text-decoration:underline;}
+.engineering-tools {display:flex;align-items:center;gap:6px;padding-top:12px;}
+.engineering-tools button {min-height:34px;}
+.engineering-object[data-still=true] .engineering-signal {animation-play-state:paused;}
+.engineering-object button:focus-visible,.engineering-svg:focus-visible,.engineering-info a:focus-visible {outline:2px solid var(--accent);outline-offset:4px;}
+/* Center the portrait itself and its liquid hover overlay identically. */
+.profile-portrait {justify-self:center;margin-inline:auto;}
+.profile-portrait .portrait-material {display:grid;place-items:center;}
+.profile-portrait .portrait-material img {display:block;margin:auto;object-fit:contain;object-position:50% 50%;}
+.profile-portrait .portrait-material .portrait-detail {background-position:50% 50%;}
+@media(max-width:720px){
+  .engineering-object {max-width:470px;margin-top:18px;}
+  .engineering-heading {font-size:9px;letter-spacing:.025em;}
+  .engineering-controls button {min-height:44px;font-size:9px;padding-inline:3px;}
+  .engineering-tools button {min-height:44px;}
+  .engineering-info {align-items:flex-start;flex-direction:column;gap:9px;min-height:113px;}
+  .profile-portrait {width:min(100%,420px);margin-inline:auto;justify-self:center;}
+}
+@media(prefers-reduced-motion:reduce){.engineering-signal{animation:none;}.engineering-wire,.engineering-node,.engineering-object button{transition:none;}}
