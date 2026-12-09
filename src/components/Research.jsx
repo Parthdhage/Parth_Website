@@ -23,6 +23,27 @@ const papers = [{
     { label: 'Journal page', href: 'https://www.ijraset.com/research-paper/hierarchical-battery-pack-integration-and-parametric-analysis-for-ebaja-electric' },
     { label: 'DOI', href: 'https://doi.org/10.22214/ijraset.2026.83506' },
   ],
+}, {
+  id: 'agrihandshake',
+  index: '02',
+  title: 'AgriHandshake - Blockchain Based Smart Contract between Farmers & Vendors',
+  authors: ['Aniket Ganeshappa Danekar', 'Ranjit Ambadas Darade', 'Ganesh Suresh Adsule', 'Parth Rajendra Dhage', 'Prof. Appasab Salunke'],
+  journal: 'IJRASET',
+  journalFull: 'International Journal for Research in Applied Science & Engineering Technology',
+  date: '11 May 2026',
+  doi: '10.22214/ijraset.2026.82323',
+  summary: 'Our team designed a blockchain-based agricultural trading platform that uses Ethereum smart contracts to secure payments between farmers and vendors. The architecture combines Solidity escrow logic with IPFS storage for delivery records and trade metadata. The study evaluates transaction efficiency and settlement performance on the Sepolia testnet.',
+  figures: [
+    { label: 'Contract latency', value: '<15 s', context: 'Average function execution on Sepolia' },
+    { label: 'Trade completion', value: '3–8 min', context: 'End-to-end confirmation including IPFS upload' },
+    { label: 'Gas savings', value: '65–70%', context: 'Compared with fully on-chain storage' },
+    { label: 'Escrow timer', value: '72 h', context: 'Automatic payment-release mechanism' },
+  ],
+  keywords: ['Ethereum', 'Solidity', 'Smart contracts', 'Escrow', 'IPFS', 'Sepolia testnet'],
+  links: [
+    { label: 'Read journal article', href: 'https://www.ijraset.com/research-paper/agrihandshake-blockchain-based-smart-contract', primary: true },
+    { label: 'DOI', href: 'https://doi.org/10.22214/ijraset.2026.82323' },
+  ],
 }];
 
 function Paper({ paper }) {
@@ -38,9 +59,9 @@ function Paper({ paper }) {
     <div className="research-body">
       <p className="research-kicker"><BookOpen size={14} aria-hidden="true"/>Journal article · Peer-reviewed</p>
       <h3 id={`${paper.id}-title`} className="research-title">{paper.title}</h3>
-      <p className="research-authors">{paper.authors.map((name, i) => <span key={name}>{i > 0 && ', '}{name === 'Parth Dhage' ? <strong>{name}</strong> : name}</span>)}</p>
+      <p className="research-authors">{paper.authors.map((name, i) => <span key={name}>{i > 0 && ', '}{['Parth Dhage', 'Parth Rajendra Dhage'].includes(name) ? <strong>{name}</strong> : name}</span>)}</p>
       <p className="research-summary">{paper.summary}</p>
-      <p className="research-award"><Award size={16} aria-hidden="true"/>{paper.award}</p>
+      {paper.award && <p className="research-award"><Award size={16} aria-hidden="true"/>{paper.award}</p>}
       <div className="evaluation-grid research-figures">{paper.figures.map(item => <div key={item.label}><span>{item.label}</span><strong>{item.value}</strong><p>{item.context}</p></div>)}</div>
       <p className="tool-list research-keywords">{paper.keywords.map((item, index) => <span key={item}>{index > 0 && <span className="tool-separator" aria-hidden="true"> / </span>}{item}</span>)}</p>
       <div className="research-links">{paper.links.map(link => <a key={link.href} className={link.primary ? 'primary-button' : 'paper-link'} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}<ArrowUpRight size={15} aria-hidden="true"/></a>)}</div>
