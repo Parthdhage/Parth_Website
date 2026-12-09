@@ -133,7 +133,7 @@ export function DeveloperTerminal() {
         {command === 'about' && <p>I’m Parth, a Computer Engineering graduate in Pune. I build Python applications, ML models and data tools.</p>}
         {command === 'skills' && <p>{tools.join(' · ')}</p>}
         {Object.hasOwn(commandLinks, command) && commandLinks[command].map(([label, href]) =>
-          <a key={label} href={href}>{label} ↗</a>)}
+          <a key={label} href={href} download={command==='resume'?'Parth_Dhage_Resume.pdf':undefined}>{label} {command==='resume'?'↓':'↗'}</a>)}
         {command && command !== 'help' && command !== 'clear' && !Object.hasOwn(commandLinks, command) &&
           <p>Unknown command. Type help to see the list.</p>}
       </div>

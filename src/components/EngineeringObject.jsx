@@ -31,9 +31,13 @@ export default function EngineeringObject({quiet}){
   const active=hovered||selected;
   const geometry=useMemo(()=>{
     const a=Math.cos(angle.yaw),b=Math.sin(angle.yaw),c=Math.cos(angle.pitch),d=Math.sin(angle.pitch);
+    // Bound the projected mesh so it cannot clip at steep rotation angles.
+    const vertical=96*Math.abs(c)+(163*Math.abs(b)+96*Math.abs(a))*Math.abs(d);
+    const horizontal=163*Math.abs(a)+96*Math.abs(b);
+    const scale=Math.min(1.12,137/Math.max(1,vertical),242/Math.max(1,horizontal));
     function project(p){
       const [x,y,z]=p,depth=-x*b+z*a;
-      return {x:260+(x*a+z*b)*1.12,y:155+(y*c-depth*d)*1.12,depth:y*d+depth*c};
+      return {x:260+(x*a+z*b)*scale,y:155+(y*c-depth*d)*scale,depth:y*d+depth*c};
     }
     const points=Object.fromEntries(nodes.map(n=>[n.id,project(n.p)]));
     const rings=counts.map((n,l)=>{
