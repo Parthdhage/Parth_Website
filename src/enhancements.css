@@ -201,3 +201,93 @@ a.enhance-card:hover, a.enhance-card:focus-visible, .enhance-actions button[aria
   .signal-trace, #project-preview, .terminal-output a, .reading-progress { animation: none; }
   .reading-progress { display: none; }
 }
+
+/* ---------- Smoother navigation ---------- */
+/* One easing and duration for every property that changes when the bar turns into a pill, so shape, glass and label move together. */
+.site-header, .site-header.at-home {
+  --nav-ease: cubic-bezier(.22, 1, .36, 1);
+  --nav-time: .5s;
+  transition: max-width var(--nav-time) var(--nav-ease), padding var(--nav-time) var(--nav-ease), min-height var(--nav-time) var(--nav-ease), border-radius var(--nav-time) var(--nav-ease), inset var(--nav-time) var(--nav-ease);
+}
+.site-header::before { transition: opacity var(--nav-time) var(--nav-ease), visibility 0s var(--nav-time), box-shadow var(--nav-time) var(--nav-ease); }
+.site-header[data-glass]::before { transition-delay: 0s; }
+@media (min-width: 1024px) { .site-header[data-glass] { max-width: 960px; } }
+/* Fade the subtitle out instead of snapping it away with display:none. */
+.brand-name span { display: block; max-height: 2em; overflow: hidden; transition: opacity .3s var(--ease), max-height var(--nav-time, .5s) var(--ease), margin-top var(--nav-time, .5s) var(--ease); }
+.site-header[data-glass] .brand-name span { display: block; opacity: 0; max-height: 0; margin-top: 0; }
+/* A single indicator slides between links rather than each link toggling its own underline. */
+.desktop-nav { position: relative; }
+.desktop-nav a { border-bottom: 0; transition: color .25s ease; }
+.desktop-nav a:hover { color: var(--accent); }
+.desktop-nav::after {
+  content: ''; position: absolute; left: 0; bottom: 6px; height: 1px; width: var(--nav-w, 0px);
+  background: var(--accent); transform: translateX(var(--nav-x, 0px)); opacity: 0;
+  transition: transform .45s var(--ease), width .45s var(--ease), opacity .25s ease;
+}
+.desktop-nav[data-indicator]::after { opacity: 1; }
+.motion-paused .site-header, .motion-paused .site-header::before, .motion-paused .brand-name span, .motion-paused .desktop-nav::after { transition: none; }
+@media (prefers-reduced-motion: reduce) { .site-header, .site-header::before, .brand-name span, .desktop-nav::after { transition: none; } }
+@media (max-width: 1199px) and (min-width: 1024px) { .site-header[data-glass] { max-width: 900px; } .header-resume { margin-right: 0; } }
+
+/* ---------- Research ---------- */
+.research-section { background: var(--dark); border-top: 1px solid var(--line); }
+.research-intro { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px 16px; align-items: end; }
+.research-intro > div { grid-column: 1 / span 7; }
+.research-intro > p { grid-column: 8 / -1; font-size: 15px; line-height: 1.8; color: var(--mute); max-width: 520px; }
+.research-list { margin-top: 80px; border-top: 1px solid var(--line); }
+.research-paper { display: grid; grid-template-columns: 3fr 9fr; gap: 16px 5vw; padding: 55px 0 65px; border-bottom: 1px solid var(--line); }
+.research-rail { display: flex; flex-direction: column; gap: 34px; }
+.research-index { font-size: 80px; line-height: 1; font-weight: 500; letter-spacing: -.045em; color: var(--accent); }
+.research-facts { display: grid; gap: 18px; margin: 0; }
+.research-facts dt { display: block; }
+.research-facts dd { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: var(--paper); }
+.research-facts abbr { text-decoration: none; cursor: help; }
+.research-doi { font-family: var(--font-mono); font-size: 11px !important; overflow-wrap: anywhere; color: var(--mute) !important; }
+.research-kicker { display: inline-flex; align-items: center; gap: 8px; font: 500 11px/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+.research-title { margin-top: 18px; max-width: 980px; font-size: clamp(24px, 2.6vw, 40px); font-weight: 600; line-height: 1.15; letter-spacing: -.045em; color: var(--paper); text-wrap: balance; }
+.research-authors { margin-top: 18px; font-size: 13px; color: var(--mute); }
+.research-authors strong { color: var(--paper); font-weight: 600; }
+.research-summary { margin-top: 28px; max-width: 820px; font-size: 15px; line-height: 1.9; color: var(--mute); }
+.research-award { display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; padding: 10px 16px; border: 1px solid var(--accent); border-radius: 999px; font-size: 12px; line-height: 1.4; color: var(--accent); text-transform: uppercase; }
+.research-award svg { flex: none; }
+.research-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 40px; padding-top: 30px; border-top: 1px solid var(--line); }
+.research-keywords { margin-top: 30px; }
+.research-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 34px; }
+.research-links svg { flex: none; }
+@media (max-width: 1023px) {
+  .research-intro > div, .research-intro > p { grid-column: 1 / -1; }
+  .research-paper { grid-template-columns: 1fr; gap: 35px; }
+  .research-rail { flex-direction: row; align-items: start; gap: 30px; }
+  .research-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1; gap: 14px 20px; }
+  .research-figures { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 767px) {
+  .research-list { margin-top: 50px; }
+  .research-paper { padding: 40px 0 50px; }
+  .research-rail { flex-direction: column; gap: 22px; }
+  .research-index { font-size: 60px; }
+  .research-facts { grid-template-columns: 1fr 1fr; width: 100%; }
+  .research-facts > div:last-child { grid-column: 1 / -1; }
+  .research-summary { font-size: 14px; }
+  .research-award { border-radius: 14px; font-size: 11px; align-items: start; }
+  .research-links .primary-button { width: 100%; }
+}
+
+/* ---------- Fluid motion ---------- */
+/* Promote the always-moving layers to their own compositor layers so they glide without repainting the page. */
+.print-atmosphere::before, .print-atmosphere::after { will-change: transform; backface-visibility: hidden; }
+.printing .split-word { will-change: transform, opacity, clip-path; }
+.reading-progress, .desktop-nav::after { will-change: transform; }
+/* Paper cards drift in as they enter, driven by the scroll position itself (compositor-only, no JS). */
+@supports (animation-timeline: view()) {
+  .research-paper, .enhance-card, .timeline-entry {
+    animation: settle-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+  @keyframes settle-in { from { opacity: 0; transform: translate3d(0, 28px, 0); } to { opacity: 1; transform: none; } }
+}
+.research-links a, .research-award, .research-figures strong { transition: color .3s var(--ease), background-color .3s var(--ease), border-color .3s var(--ease), transform .45s var(--ease); }
+.research-links .primary-button:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .research-paper, .enhance-card, .timeline-entry { animation: none; } }
+.motion-paused :is(.research-paper, .enhance-card, .timeline-entry) { animation: none; opacity: 1; transform: none; }

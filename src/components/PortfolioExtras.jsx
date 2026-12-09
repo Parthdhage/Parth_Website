@@ -197,7 +197,7 @@ export function Achievements() {
     <h3 id="achievements-title">Achievements & credentials</h3>
     <div className="enhance-cards achievements">
       <figure className="enhance-card">
-        <img src="/assets/varcas-workshop.jpg" alt="Students working on a prototype frame in the workshop" loading="lazy" />
+        <img src="/assets/varcas-workshop.jpg" alt="Students working on a prototype frame in the workshop" width="1200" height="900" loading="lazy" decoding="async" />
         <figcaption><strong>Team VARCAS</strong><p>Electrical integration and validation for the eBAJA vehicle, 2025–2026.</p></figcaption>
       </figure>
       <div className="enhance-card"><strong>Avishkar Zonal Level Competition</strong><p>Represented my college at the research and innovation event.</p></div>

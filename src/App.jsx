@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useMemo, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useMemo, useState, useSyncExternalStore } from 'react';
 import Hero from './components/Hero';
 import { Check, Copy, Menu, Pause, Play, Plus } from 'lucide-react';
 import data from './data.json';
@@ -18,6 +18,7 @@ import SplitText from './components/SplitText';
 import PaperObject from './components/PaperObject';
 import ProjectStage from './components/ProjectStage';
 import CapabilityList from './components/CapabilityList';
+import Research from './components/Research';
 
 const ArchitectureBoard = lazy(() => import('./components/ArchitectureBoard'));
 const ContactForm = lazy(() => import('./components/ContactForm'));
@@ -71,23 +72,26 @@ export default function App() {
   const [dialog,setDialog]=useState(null),[dialogOpen,setDialogOpen]=useState(false),[copied,setCopied]=useState(false),[active,setActive]=useState('home');
   const quiet=Boolean(paused||reduced);
 
-  const header=useRef(null);
+  const header=useRef(null),navRef=useRef(null);
   useEffect(()=>{
-    let glass;
+    let glass,frame=0;
     function update(){
-      const next=window.scrollY>48;
+      frame=0;
+      const y=window.scrollY;
+      const next=glass?y>24:y>64;
       if(next===glass)return;
       glass=next;
       header.current?.toggleAttribute('data-glass',glass);
     }
+    function schedule(){if(!frame)frame=requestAnimationFrame(update);}
     update();
-    window.addEventListener('scroll',update,{passive:true});
-    return ()=>window.removeEventListener('scroll',update);
+    window.addEventListener('scroll',schedule,{passive:true});
+    return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);};
   },[]);
   useEffect(()=>{try{setPaused(localStorage.getItem('parth-motion')==='paused');}catch{}},[]);
   useEffect(()=>{document.documentElement.classList.toggle('motion-paused',quiet);return()=>document.documentElement.classList.remove('motion-paused');},[quiet]);
   useEffect(()=>{
-    const sections=['home','work','about','capabilities','experience','contact'].map(id=>document.getElementById(id));
+    const sections=['home','work','about','capabilities','experience','research','contact'].map(id=>document.getElementById(id));
     const update=()=>setActive(sections.filter(section=>section.getBoundingClientRect().top<=innerHeight*.4).at(-1)?.id||'home');
     let observer;
     const observe=()=>{
@@ -101,26 +105,40 @@ export default function App() {
     window.addEventListener('resize',observe);
     return ()=>{observer.disconnect();window.removeEventListener('resize',observe);};
   },[]);
+  useLayoutEffect(()=>{
+    const nav=navRef.current;
+    if(!nav)return;
+    const place=()=>{
+      const link=nav.querySelector('[aria-current]');
+      nav.toggleAttribute('data-indicator',Boolean(link));
+      if(link){nav.style.setProperty('--nav-x',link.offsetLeft+'px');nav.style.setProperty('--nav-w',link.offsetWidth+'px');}
+    };
+    place();
+    const resize=new ResizeObserver(place);
+    resize.observe(nav);
+    return ()=>resize.disconnect();
+  },[active]);
   const matching=useMemo(()=>data.projects.filter(project=>filter==='all'||project.categories.includes(filter)),[filter]);
   const openProject=(project,trigger)=>open({kind:'project',project},trigger);
   function open(payload,trigger){trigger?.focus({preventScroll:true});setDialog(payload);setDialogOpen(true);}
   function toggle(){setPaused(value=>{const next=!value;try{localStorage.setItem('parth-motion',next?'paused':'playing');}catch{}return next;});}
   async function copy(){try{await navigator.clipboard.writeText('dhage.parth82@gmail.com');setCopied(true);}catch{setCopied(false);}}
-  const nav=[['work','Projects'],['about','Profile'],['capabilities','Capabilities'],['experience','Experience'],['contact','Contact']];
+  const nav=[['work','Projects'],['about','Profile'],['capabilities','Capabilities'],['experience','Experience'],['research','Research'],['contact','Contact']];
   const dialogTitle=dialog?.kind==='project'?dialog.project.title:dialog?.kind==='credentials'?'Credentials & milestones':dialog?.kind==='profile'?'Background and tools':dialog?.kind==='menu'?'Explore':'Let’s talk';
   const year=new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Asia/Kolkata'}).format(new Date());
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
     <InkField quiet={quiet} /><PrintAtmosphere quiet={quiet||dialogOpen}/><MaterialMotion quiet={quiet||dialogOpen}/>
     <div className="reading-progress" aria-hidden="true"/>
-    <header ref={header} className={`site-header ${active==='home'?'at-home':''}`}><a href="#home" className="brand-name" aria-label="Parth Dhage home">PARTH DHAGE<span>COMPUTER ENGINEER</span></a><nav className="desktop-nav" aria-label="Main navigation">{[['work','Projects'],['about','Profile'],['experience','Experience']].map(([id,label])=><a key={id} href={`#${id}`} aria-current={active===id?'location':undefined}>{label}</a>)}</nav><div className="header-controls"><a href={shortResume} target="_blank" rel="noopener" className="header-resume paper-link">RÉSUMÉ ↗</a><button type="button" className="motion-switch" aria-label={paused?'Play animations':'Pause animations'} aria-pressed={paused} onClick={toggle}>{paused?<Play size={16}/>:<Pause size={16}/>}</button><button type="button" className="menu-switch" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={dialogOpen&&dialog?.kind==='menu'} onClick={event=>open({kind:'menu'},event.currentTarget)}><Menu size={22}/></button><button className="mobile-contact" type="button" onClick={event=>open({kind:'contact'},event.currentTarget)}>Contact ↗</button></div></header>
+    <header ref={header} className={`site-header ${active==='home'?'at-home':''}`}><a href="#home" className="brand-name" aria-label="Parth Dhage home">PARTH DHAGE<span>COMPUTER ENGINEER</span></a><nav ref={navRef} className="desktop-nav" aria-label="Main navigation">{[['work','Projects'],['about','Profile'],['experience','Experience'],['research','Research']].map(([id,label])=><a key={id} href={`#${id}`} aria-current={active===id?'location':undefined}>{label}</a>)}</nav><div className="header-controls"><a href={shortResume} target="_blank" rel="noopener" className="header-resume paper-link">RÉSUMÉ ↗</a><button type="button" className="motion-switch" aria-label={paused?'Play animations':'Pause animations'} aria-pressed={paused} onClick={toggle}>{paused?<Play size={16}/>:<Pause size={16}/>}</button><button type="button" className="menu-switch" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={dialogOpen&&dialog?.kind==='menu'} onClick={event=>open({kind:'menu'},event.currentTarget)}><Menu size={22}/></button><button className="mobile-contact" type="button" onClick={event=>open({kind:'contact'},event.currentTarget)}>Contact ↗</button></div></header>
     <main id="main">
       <Hero quiet={quiet || dialogOpen}/>
       <section id="work" className="work" aria-labelledby="projects-title"><div className="work-heading studio-section"><PaperObject variant="ring" className="work-paper"/><SectionMark number="02" title="Project index" meta="SELECT A PROJECT TO SEE HOW IT WORKS"/><div className="work-intro"><ClipReveal quiet={quiet}><LiquidText quiet={quiet} as="h2" id="projects-title" className="section-title">PROJECTS.</LiquidText></ClipReveal><a className="paper-link" href="https://github.com/Parthdhage?tab=repositories" target="_blank" rel="noopener noreferrer">ALL REPOSITORIES ↗</a></div><FeaturedWork quiet={quiet || dialogOpen}/><div className="work-toolbar"><div className="project-filters" role="group" aria-label="Filter projects">{filters.map(([key,label])=><button key={key} type="button" className="filter-button" aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}</div><span className="work-count" aria-live="polite">{matching.length} OF {data.projects.length} PROJECTS</span></div></div><ProjectStage projects={matching} all={data.projects} quiet={quiet||dialogOpen} onOpen={openProject}/></section>
       <section id="about" className="profile-section studio-section" aria-labelledby="about-title"><SectionMark number="03" title="Profile" meta="PUNE, INDIA"/><div className="profile-introduction"><ClipReveal quiet={quiet}><LiquidText quiet={quiet} as="h2" id="about-title" className="studio-statement">WHERE I <mark>STARTED.</mark></LiquidText></ClipReveal><SplitText as="p" quiet={quiet}>I’m Parth, a computer engineering graduate from Pune. I work mostly in Python. Sometimes the question is how much a model can tell from a sentence. Other times it’s how to spare a teammate from entering the same measurement into several calculators.</SplitText></div><div className="profile-spread"><aside className="profile-caption"><span className="micro">EDUCATION</span><p>B.E. Computer Engineering<br/>2022—2026<br/>8.0 / 10 CGPA</p><a className="paper-link" href={resume} target="_blank" rel="noopener">VIEW MASTER RÉSUMÉ ↗</a></aside><figure className="profile-portrait"><div className="portrait-material" data-liquid-surface><span className="liquid-ink portrait-detail" style={{backgroundImage:`url(${portrait})`}} aria-hidden="true"/><img src={portrait} alt="Illustrated portrait of Parth Dhage wearing sunglasses and a black T-shirt" width="816" height="917" loading="lazy" decoding="async"/></div><figcaption>PARTH DHAGE / SOFTWARE, ML & DATA</figcaption></figure><div className="profile-note"><span className="micro">TEAM VARCAS</span><p>A year between code<br/>and the workshop.</p><p>I worked on the electrical controls for our eBAJA vehicle and built the team website. Axlemetry brought our engineering calculations into one Python app.</p><button className="paper-link" type="button" onClick={event=>open({kind:'profile'},event.currentTarget)}>VIEW FULL PROFILE & TOOLKIT ↗</button></div></div></section>
       <section id="capabilities" className="capabilities-section studio-section ink-zone" data-ink-zone aria-labelledby="capabilities-title"><SectionMark number="04" title="Technical capabilities" meta="METHODS, RESULTS & PROJECTS"/><ClipReveal><LiquidText quiet={quiet} as="h2" id="capabilities-title" className="section-title">HOW I <mark>WORK.</mark></LiquidText></ClipReveal><CapabilityList onOpen={openProject}/><Toolkit/><BuildingNow/><DeveloperTerminal/><GitHubActivity quiet={quiet}/></section>
       <section id="experience" className="experience studio-section" aria-labelledby="experience-title"><SectionMark number="05" title="Experience & learning" meta="PUNE / 2022–2026"/><ClipReveal quiet={quiet}><LiquidText quiet={quiet} as="h2" id="experience-title" className="section-title">EXPERIENCE.</LiquidText></ClipReveal><div className="experience-grid"><div className="timeline">{data.experience.map(item=><ExperienceRow key={item.id} item={item}/>)}</div><aside className="credential-summary"><span className="big-number">06</span><div><h3>Cloud and machine learning</h3><p>Google Cloud and AWS credentials, with my Avishkar competition entry listed separately.</p><button type="button" className="paper-link" onClick={event=>open({kind:'credentials'},event.currentTarget)}>VIEW ALL CREDENTIALS ↗</button></div></aside></div><Achievements/></section>
-      <section id="contact" className="contact-section studio-section" aria-labelledby="contact-title"><PaperObject className="contact-paper"/><SectionMark number="06" title="Contact" meta="PUNE, INDIA"/><div className="contact-grid"><span className="micro">EMAIL / LINKEDIN</span><div><ClipReveal quiet={quiet}><LiquidText quiet={quiet} as="h2" id="contact-title" className="contact-title">DROP ME <mark>A LINE.</mark></LiquidText></ClipReveal><SplitText as="p" quiet={quiet}>I’m interested in Python, machine learning and full-stack roles. If you’re hiring or want to talk through a project, email me.</SplitText><button type="button" className="paper-link" onClick={event=>open({kind:'contact'},event.currentTarget)}>WRITE A MESSAGE ↗</button><div className="contact-address"><a className="paper-link" href="mailto:dhage.parth82@gmail.com">dhage.parth82@gmail.com</a><button type="button" className="copy-button" aria-label={copied?'Email copied':'Copy email address'} onClick={copy}>{copied?<Check size={20}/>:<Copy size={20}/>}</button><span className="copy-feedback" role="status">{copied?'Copied':''}</span></div></div></div></section>
+      <section id="research" className="research-section studio-section" aria-labelledby="research-title"><SectionMark number="06" title="Research & publications" meta="MATLAB / SIMULINK · 2026"/><div className="research-intro"><ClipReveal quiet={quiet}><LiquidText quiet={quiet} as="h2" id="research-title" className="section-title">RESEARCH<mark>.</mark></LiquidText></ClipReveal><SplitText as="p" quiet={quiet}>Simulation work from Team VARCAS, written up and published. We modelled the eBAJA battery pack cell by cell to see where the energy actually goes.</SplitText></div><Research/></section>
+      <section id="contact" className="contact-section studio-section" aria-labelledby="contact-title"><PaperObject className="contact-paper"/><SectionMark number="07" title="Contact" meta="PUNE, INDIA"/><div className="contact-grid"><span className="micro">EMAIL / LINKEDIN</span><div><ClipReveal quiet={quiet}><LiquidText quiet={quiet} as="h2" id="contact-title" className="contact-title">DROP ME <mark>A LINE.</mark></LiquidText></ClipReveal><SplitText as="p" quiet={quiet}>I’m interested in Python, machine learning and full-stack roles. If you’re hiring or want to talk through a project, email me.</SplitText><button type="button" className="paper-link" onClick={event=>open({kind:'contact'},event.currentTarget)}>WRITE A MESSAGE ↗</button><div className="contact-address"><a className="paper-link" href="mailto:dhage.parth82@gmail.com">dhage.parth82@gmail.com</a><button type="button" className="copy-button" aria-label={copied?'Email copied':'Copy email address'} onClick={copy}>{copied?<Check size={20}/>:<Copy size={20}/>}</button><span className="copy-feedback" role="status">{copied?'Copied':''}</span></div></div></div></section>
     </main>
     <footer className="site-footer"><div className="footer-top"><div><span className="micro">EXPLORE</span>{nav.map(([id,label])=><a key={id} href={`#${id}`}>{label}</a>)}</div><div><span className="micro">ELSEWHERE</span><a href="https://github.com/Parthdhage" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/parthdhage/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href={shortResume} target="_blank" rel="noopener">One-page résumé ↗</a><a href={resume} target="_blank" rel="noopener">Master résumé & credentials ↗</a></div><p>COMPUTER ENGINEERING.<br/>PUNE, INDIA.</p></div><ClipReveal quiet={quiet}><LiquidText quiet={quiet} as="div" className="footer-wordmark">PARTH DHAGE</LiquidText></ClipReveal><div className="footer-bottom"><span>© {year} PARTH DHAGE</span><span>SOFTWARE / ML / DATA</span><a href="#home">BACK TO TOP ↑</a></div></footer>
     {dialog && <Suspense fallback={<p className="dialog-loading" role="status">Opening…</p>}><DetailDialog open={dialogOpen} onClose={()=>setDialogOpen(false)} title={dialogTitle} quiet={quiet} wide={dialog?.kind==='profile'} full={dialog?.kind==='menu'}>{dialog?.kind==='project'?<ProjectDetails project={dialog.project} quiet={quiet}/>:dialog?.kind==='credentials'?<Credentials/>:dialog?.kind==='profile'?<ProfileDetails/>:dialog?.kind==='menu'?<div className="menu-panel"><nav aria-label="Expanded navigation">{nav.map(([id,label],index)=><a key={id} href={`#${id}`} onClick={()=>setDialogOpen(false)}><span>0{index+1}</span><LiquidText quiet={quiet}>{label}</LiquidText><span aria-hidden="true">↗</span></a>)}</nav><div className="menu-bottom"><a href="mailto:dhage.parth82@gmail.com">dhage.parth82@gmail.com</a><a href={shortResume}>One-page résumé ↗</a><a href={resume} target="_blank" rel="noopener">Master résumé ↗</a></div></div>:<ContactForm/>}</DetailDialog></Suspense>}<LiquidPointer quiet={quiet}/>
