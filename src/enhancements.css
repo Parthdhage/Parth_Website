@@ -432,7 +432,7 @@ a.enhance-card:hover, a.enhance-card:focus-visible, .enhance-actions button[aria
 .engineering-object { min-width:0; width:100%; max-width:660px; margin-inline:auto; color:#d8e7e7; }
 .engineering-heading {display:flex;justify-content:space-between;gap:8px;align-items:center;padding:0 4px 9px;border-bottom:1px solid #a8c1c52e;font:10px/1.5 var(--font-mono,monospace);letter-spacing:.07em;color:var(--mute);}
 .engineering-stage {position:relative;min-width:0;}
-.engineering-svg {width:100%;height:auto;display:block;touch-action:pan-y;cursor:grab;overflow:visible;}
+.engineering-svg {width:100%;height:auto;display:block;touch-action:pan-y;cursor:grab;overflow:hidden;}
 .engineering-object[data-dragging=true] .engineering-svg {cursor:grabbing;}
 .engineering-wire {stroke:#90bdbb;stroke-width:1.1;opacity:.62;transition:stroke .24s,opacity .24s;}
 .engineering-part[data-active=true] .engineering-wire {stroke:var(--accent);stroke-width:1.4;opacity:.95;}
@@ -454,7 +454,7 @@ a.enhance-card:hover, a.enhance-card:focus-visible, .enhance-actions button[aria
 .engineering-object[data-still=true] .engineering-signal {animation-play-state:paused;}
 .engineering-object button:focus-visible,.engineering-svg:focus-visible,.engineering-info a:focus-visible {outline:2px solid var(--accent);outline-offset:4px;}
 /* Center the portrait itself and its liquid hover overlay identically. */
-.profile-portrait {justify-self:center;margin-inline:auto;}
+.profile-portrait {justify-self:center;width:100%;max-width:660px;margin-inline:auto;}
 .profile-portrait .portrait-material {display:grid;place-items:center;}
 .profile-portrait .portrait-material img {display:block;margin:auto;object-fit:contain;object-position:50% 50%;}
 .profile-portrait .portrait-material .portrait-detail {background-position:50% 50%;}

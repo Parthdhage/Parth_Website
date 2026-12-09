@@ -51,9 +51,12 @@ export default function EngineeringObject({quiet}){
   const geometry=useMemo(()=>{
     const shift=id=>exploded?0:id==='battery'?27:id==='motor'?-22:0;
     const a=Math.cos(angle.yaw),b=Math.sin(angle.yaw),c=Math.cos(angle.pitch),d=Math.sin(angle.pitch);
+    // Fit all rotations inside the drawing, including steep pitch angles.
+    const verticalExtent=66*Math.abs(c)+(236*Math.abs(b)+100*Math.abs(a))*Math.abs(d);
+    const scale=Math.min(.99,132/Math.max(1,verticalExtent));
     function project(p,offset=0){
       const x=p[0]+offset,y=p[1],z=p[2],depth=-x*b+z*a;
-      return [260+(x*a+z*b)*.99,170+(y*c-depth*d)*.99];
+      return [260+(x*a+z*b)*scale,155+(y*c-depth*d)*scale];
     }
     const path=(lines,offset=0)=>lines.map(line=>line.map((p,i)=>(i?'L':'M')+project(p,offset).map(v=>v.toFixed(1)).join(' ')).join('')).join('');
     const traces=[[-30,30].map(z=>[[-93+shift('battery'),0,z],[-65,0,z],[-65,-11,z*.87],[-42,-11,z*.87]]),[-25,25].map(z=>[[29,-11,z],[49,-11,z],[49,0,z*.76],[60+shift('motor'),0,z*.76]])].flat();
