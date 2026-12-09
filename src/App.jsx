@@ -145,7 +145,7 @@ export default function App() {
   const year=new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Asia/Kolkata'}).format(new Date());
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
-    <InkField quiet={quiet} /><PrintAtmosphere quiet={quiet||dialogOpen}/><MaterialMotion quiet={quiet||dialogOpen}/>
+    <InkField quiet={quiet||dialogOpen} /><PrintAtmosphere quiet={quiet||dialogOpen}/><MaterialMotion quiet={quiet||dialogOpen}/>
     <div className="reading-progress" aria-hidden="true"/>
     <header ref={header} className={`site-header ${active==='home'?'at-home':''}`}><a href="#home" className="brand-name" aria-label="Parth Dhage home">PARTH DHAGE<span>COMPUTER ENGINEER</span></a><nav ref={navRef} className="desktop-nav" aria-label="Main navigation">{[['work','Projects'],['about','Profile'],['experience','Experience'],['research','Research']].map(([id,label])=><a key={id} href={`#${id}`} aria-current={active===id?'location':undefined}>{label}</a>)}</nav><div className="header-controls"><a href={shortResume} target="_blank" rel="noopener" className="header-resume paper-link">RÉSUMÉ ↗</a><button type="button" className="motion-switch" aria-label={paused?'Play animations':'Pause animations'} aria-pressed={paused} onClick={toggle}>{paused?<Play size={16}/>:<Pause size={16}/>}</button><button type="button" className="menu-switch" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={dialogOpen&&dialog?.kind==='menu'} onClick={event=>open({kind:'menu'},event.currentTarget)}><Menu size={22}/></button><button className="mobile-contact" type="button" onClick={event=>open({kind:'contact'},event.currentTarget)}>Contact ↗</button></div></header>
     <main id="main">

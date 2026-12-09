@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Terminal } from 'lucide-react';
 import { TypingIntro } from './PortfolioExtras';
+import LiquidText from './LiquidText';
 
 // Project a twisted ring onto the page. The geometry stays fixed while signals
 // travel along the strands, so animation needs no per-frame JavaScript.
@@ -53,7 +54,7 @@ export default function Hero({ quiet }) {
     <div className="hero-layout">
       <div className="hero-copy">
         <p className="hero-location">Computer Engineering · Pune, India</p>
-        <h1 id="hero-title" aria-label="Parth Dhage">Parth<br/>Dhage<span>.</span></h1>
+        <LiquidText as="h1" id="hero-title" className="hero-liquid-name" quiet={quiet || !visible} aria-label="Parth Dhage"><span className="hero-name-line">PARTH</span><span className="hero-name-line">DHAGE<span className="hero-name-dot">.</span></span></LiquidText>
         <TypingIntro quiet={quiet || !visible}/>
         <p className="hero-description">I build Python tools for text classification, data analysis and vehicle engineering.</p>
         <div className="hero-actions">

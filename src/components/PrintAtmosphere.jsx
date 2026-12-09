@@ -23,8 +23,105 @@ function sparks(seed,count){
 }
 const glow=sparks(213,52);
 
+// A single adaptive canvas supplies pointer-reactive particles even over opaque
+// sections. It is decorative, never intercepts scrolling and does not use React state.
+function useInteractiveField(ref, quiet) {
+  useEffect(() => {
+    const canvas=ref.current;
+    const connection=navigator.connection;
+    const coarse=matchMedia('(pointer:coarse), (max-width:767px)');
+    const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+    const ctx=canvas.getContext('2d', {alpha:true});
+    if(!ctx)return;
+    let width=0,height=0,ratio=1,frame=0,last=0,particles=[],px=-1000,py=-1000,tx=-1000,ty=-1000,strength=0,target=0;
+    let mobile=false,limited=false,disposed=false,touchId=null;
+    const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+    const allowed=()=>!quiet&&!reduced.matches&&!connection?.saveData&&!document.hidden;
+    function stop(){cancelAnimationFrame(frame);frame=0;last=0;}
+    function clear(){ctx.clearRect(0,0,width,height);}
+    function resize(){
+      mobile=coarse.matches;
+      limited=navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4;
+      width=window.innerWidth;height=window.innerHeight;
+      ratio=Math.min(window.devicePixelRatio||1,mobile||limited?1:1.5,Math.sqrt(1800000/Math.max(1,width*height)));
+      canvas.width=Math.max(1,Math.round(width*ratio));canvas.height=Math.max(1,Math.round(height*ratio));
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      const count=mobile?28:limited?40:Math.min(92,Math.max(48,Math.round(width*height/18000)));
+      particles=Array.from({length:count},(_,i)=>({
+        x:Math.random()*width,y:Math.random()*height,vx:0,vy:0,
+        dx:(Math.random()-.5)*.28,dy:(Math.random()-.5)*.32-.13,
+        r:.65+Math.random()*1.25,a:.3+Math.random()*.5,accent:i%5===0,
+      }));
+      sync();
+    }
+    function draw(now){
+      frame=0;
+      if(disposed||!allowed())return;
+      const interval=mobile||limited?1000/30:1000/45;
+      if(last&&now-last<interval-2){frame=requestAnimationFrame(draw);return;}
+      const dt=clamp((now-(last||now-16.7))/16.7,.5,2.5);last=now;
+      px+=(tx-px)*Math.min(1,.15*dt);py+=(ty-py)*Math.min(1,.15*dt);
+      strength+=(target-strength)*Math.min(1,.085*dt);
+      clear();
+      const radius=mobile?104:155;
+      if(strength>.015){
+        const halo=ctx.createRadialGradient(px,py,0,px,py,radius);
+        halo.addColorStop(0,'rgba(114,218,188,'+(.065*strength)+')');
+        halo.addColorStop(1,'rgba(114,218,188,0)');
+        ctx.fillStyle=halo;ctx.fillRect(px-radius,py-radius,radius*2,radius*2);
+      }
+      for(const p of particles){
+        const dx=p.x-px,dy=p.y-py,d=Math.hypot(dx,dy);
+        if(d<radius&&d>1&&strength>.01){
+          const force=(1-d/radius)*strength*.67*dt;
+          p.vx+=dx/d*force-dy/d*force*.4;p.vy+=dy/d*force+dx/d*force*.4;
+        }
+        p.vx*=Math.pow(.94,dt);p.vy*=Math.pow(.94,dt);
+        p.x+=(p.dx+p.vx)*dt;p.y+=(p.dy+p.vy)*dt;
+        if(p.x<-5)p.x=width+5;if(p.x>width+5)p.x=-5;
+        if(p.y<-5)p.y=height+5;if(p.y>height+5)p.y=-5;
+        const nearby=d<radius?Math.max(0,1-d/radius)*strength:0;
+        ctx.fillStyle=p.accent?'rgba(242,255,61,'+(p.a*.58+nearby*.32)+')':'rgba(180,231,220,'+(p.a*.44+nearby*.38)+')';
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r+nearby*.75,0,Math.PI*2);ctx.fill();
+        if(!mobile&&!limited&&nearby>.38){
+          ctx.strokeStyle='rgba(169,227,215,'+(nearby*.16)+')';ctx.lineWidth=.65;
+          ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*6,p.y-p.vy*6);ctx.stroke();
+        }
+      }
+      frame=requestAnimationFrame(draw);
+    }
+    function sync(){if(allowed()){if(!frame)frame=requestAnimationFrame(draw);}else{stop();clear();target=strength=0;}}
+    function track(e){
+      if(!allowed()||e.target.closest?.('dialog[open]'))return;
+      if(e.pointerType==='touch'&&e.pointerId!==touchId)return;
+      if(e.pointerType!=='mouse'&&e.pointerType!=='pen'&&e.pointerType!=='touch')return;
+      if(target===0&&strength<.05){px=e.clientX;py=e.clientY;}
+      tx=e.clientX;ty=e.clientY;target=1;
+    }
+    function down(e){if(e.pointerType==='touch')touchId=e.pointerId;track(e);}
+    function up(e){if(e.pointerId===touchId){touchId=null;target=0;}}
+    function leave(e){if(!e.relatedTarget)target=0;}
+    function blur(){target=0;touchId=null;}
+    const controller=new AbortController(),opts={passive:true,signal:controller.signal};
+    window.addEventListener('resize',resize,opts);
+    window.addEventListener('pointermove',track,opts);
+    window.addEventListener('pointerdown',down,opts);
+    window.addEventListener('pointerup',up,opts);
+    window.addEventListener('pointercancel',up,opts);
+    window.addEventListener('pointerout',leave,opts);
+    window.addEventListener('blur',blur,opts);
+    document.addEventListener('visibilitychange',sync,opts);
+    coarse.addEventListener('change',resize);
+    reduced.addEventListener('change',sync);
+    connection?.addEventListener?.('change',sync);
+    resize();
+    return()=>{disposed=true;stop();clear();controller.abort();coarse.removeEventListener('change',resize);reduced.removeEventListener('change',sync);connection?.removeEventListener?.('change',sync);};
+  },[ref,quiet]);
+}
+
 export default function PrintAtmosphere({quiet}){
-  const ref=useRef(null);
+  const ref=useRef(null),canvas=useRef(null);
+  useInteractiveField(canvas,quiet);
   useEffect(()=>{
     const el=ref.current,connection=navigator.connection;
     const small=matchMedia('(max-width:767px), (pointer:coarse)');
@@ -43,5 +140,5 @@ export default function PrintAtmosphere({quiet}){
       document.removeEventListener('visibilitychange',update);
     };
   },[quiet]);
-  return <div className="print-atmosphere" ref={ref} aria-hidden="true" style={{'--near':near,'--far':far,'--sparks':glow}}><span/><i className="atmosphere-sparks"/></div>;
+  return <div className="print-atmosphere" ref={ref} aria-hidden="true" style={{'--near':near,'--far':far,'--sparks':glow}}><span/><i className="atmosphere-sparks"/><canvas className="interactive-particles" ref={canvas}/></div>;
 }

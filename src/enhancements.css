@@ -371,3 +371,51 @@ a.enhance-card:hover, a.enhance-card:focus-visible, .enhance-actions button[aria
   .site-header,.site-header::before,.brand-name span,.desktop-nav a,.desktop-nav::before,.desktop-nav::after,.header-controls a,.header-controls button,.case-bar,.case-bar a { transition:none; }
   .print-atmosphere::before,.print-atmosphere::after,.atmosphere-sparks { animation:none; }
 }
+
+/* Gritty hero lettering shares the footer's actual print mask and fluid contour. */
+.hero .hero-liquid-name {
+  margin:.18em 0;
+  color:var(--paper);
+  font-family:var(--font-display);
+  font-size:clamp(3.75rem,9.6vw,10rem);
+  font-weight:800;
+  line-height:.88;
+  letter-spacing:-.075em;
+  max-width:100%;
+  width:fit-content;
+  padding: .02em .06em .06em 0;
+}
+.hero .hero-liquid-name .liquid-base { color:inherit; }
+.hero .hero-liquid-name .hero-name-line { display:block;white-space:nowrap;color:inherit; }
+.hero .hero-liquid-name .split-word { color:inherit; }
+.hero .hero-liquid-name .hero-name-dot { color:var(--accent); }
+.hero .hero-liquid-name .liquid-ink { color:var(--accent);background:transparent; }
+.hero .hero-liquid-name .liquid-ink .hero-name-dot { color:var(--paper); }
+.hero .hero-liquid-name > :is(.liquid-base,.liquid-ink) { mask-image:var(--print-grain);mask-size:80px 80px;-webkit-mask-image:var(--print-grain);-webkit-mask-size:80px 80px; }
+.hero-layout { grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(8px,2vw,32px); }
+.hero-copy { min-width:0; }
+.signal-art { min-width:0;max-width:100%; }
+.interactive-particles { position:absolute;inset:0;width:100%;height:100%;pointer-events:none; }
+.print-atmosphere { opacity:.9; }
+.print-atmosphere[data-still=true] .interactive-particles { visibility:hidden; }
+@media(min-width:721px) and (max-width:980px) {
+  .hero .hero-liquid-name { font-size:clamp(3.5rem,9.4vw,7rem); }
+}
+@media(max-width:720px) {
+  .hero-layout { grid-template-columns:minmax(0,1fr);gap:12px; }
+  .hero { padding-inline:clamp(16px,5vw,24px);padding-top:105px; }
+  .hero .hero-liquid-name { font-size:clamp(3.6rem,18.3vw,7.6rem); }
+  .hero .typing-intro { margin-top:1.15rem; }
+  .signal-art { max-width:min(100%,330px);margin-top:.25rem; }
+  .hero-actions { gap:.35rem 1rem; }
+}
+@media (hover:none),(pointer:coarse) {
+  html:not(.motion-paused) .hero .hero-liquid-name .liquid-ink { display:block; }
+  .hero-liquid-name { touch-action:pan-y; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .hero .hero-liquid-name .liquid-ink,.interactive-particles { display:none!important; }
+}
+@media(forced-colors:active) {
+  .hero .hero-liquid-name > :is(.liquid-base,.liquid-ink) { mask-image:none;-webkit-mask-image:none; }
+}

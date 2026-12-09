@@ -29,7 +29,7 @@ export default function LiquidPointer({quiet}) {
   useEffect(()=>{
     const fine=matchMedia('(hover:hover) and (pointer:fine)');
     if(quiet || navigator.connection?.saveData || !CSS.supports('clip-path','path("M0 0H1V1Z")')) return;
-    let active,ink,bounds,frame=0,last=0,x,y,tx,ty,phase=0,dx=0,dy=0,size=0,inside=false;
+    let active,ink,bounds,frame=0,last=0,x,y,tx,ty,phase=0,dx=0,dy=0,size=0,inside=false,touchId=null;
     function reset(){
       cancelAnimationFrame(frame);frame=last=0;
       active?.removeAttribute('data-liquid-active');
@@ -46,7 +46,7 @@ export default function LiquidPointer({quiet}) {
       phase+=Math.hypot(mx,my)*ease*.009+dt*.0018;
       size+=((inside?1:0)-size)*(1-Math.exp(-dt/75));
       if(!inside && size<.025)return reset();
-      const radius=Math.min(112,Math.max(44,bounds.height*.39))*size;
+      const radius=(active.classList.contains('hero-liquid-name')?Math.min(145,Math.max(52,bounds.height*.3)):Math.min(112,Math.max(44,bounds.height*.39)))*size;
       ink.style.clipPath=contour(x,y,radius,dx,dy,phase);
       ink.style.opacity=String(Math.min(1,size*2));
       if(!inside || size<.998 || Math.hypot(mx,my,dx,dy)>.35)frame=requestAnimationFrame(draw);
@@ -56,7 +56,9 @@ export default function LiquidPointer({quiet}) {
     function leave(){if(active){inside=false;wake();}}
     function move(e){
       const target=e.target.closest?.('[data-liquid-surface]');
-      if(!target || e.pointerType!=='mouse' || !fine.matches)return leave();
+      const mouse=e.pointerType==='mouse'&&fine.matches;
+      const touch=e.pointerType==='touch'&&touchId===e.pointerId&&target?.classList.contains('hero-liquid-name');
+      if(!target||(!mouse&&!touch))return leave();
       if(target!==active){
         reset();active=target;ink=target.querySelector('.liquid-ink');
         if(!ink)return reset();
@@ -68,6 +70,12 @@ export default function LiquidPointer({quiet}) {
     }
     const controller=new AbortController(),opts={passive:true,signal:controller.signal};
     document.addEventListener('pointermove',move,opts);
+    document.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='touch'&&e.target.closest?.('.hero-liquid-name')){touchId=e.pointerId;move(e);}
+    },opts);
+    const endTouch=e=>{if(e.pointerId===touchId){touchId=null;leave();}};
+    document.addEventListener('pointerup',endTouch,opts);
+    document.addEventListener('pointercancel',endTouch,opts);
     document.addEventListener('pointerout',e=>{if(!e.relatedTarget)leave();},opts);
     for(const name of ['scroll','resize','blur','keydown'])window.addEventListener(name,reset,{...opts,capture:true});
     document.addEventListener('visibilitychange',reset,opts);
