@@ -21,6 +21,9 @@ export default function ContactForm() {
     const fields = Object.fromEntries(new FormData(form));
     if (fields.website) { setState('error'); setMessage('Please email me directly using the address below.'); return; }
     const params = { from_name: fields.from_name.trim(), from_email: fields.from_email.trim(), reply_to: fields.from_email.trim(), subject: fields.subject, message: fields.message.trim(), to_name: 'Parth Dhage' };
+    if (!params.from_name || params.message.length < 20) {
+      setState('error');setMessage('Please enter your name and a message of at least 20 characters.');return;
+    }
     const body = `From: ${params.from_name} <${params.from_email}>\n\n${params.message}`;
     setDraft(`mailto:dhage.parth82@gmail.com?subject=${encodeURIComponent(params.subject)}&body=${encodeURIComponent(body)}`);
     if (!configured) {

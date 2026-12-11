@@ -77,7 +77,6 @@ export default function LiquidPointer({quiet}) {
         x=e.clientX-bounds.left;y=e.clientY-bounds.top;
         active.dataset.liquidActive='true';
       }
-      bounds=target.getBoundingClientRect();
       tx=e.clientX-bounds.left;ty=e.clientY-bounds.top;inside=true;wake();
     }
     const controller=new AbortController(),opts={passive:true,signal:controller.signal};

@@ -19,10 +19,10 @@ const clips = {
 const preference = '(prefers-reduced-motion: reduce)';
 function subscribe(callback) {
   const query = matchMedia(preference);
-  query.addEventListener('change', callback);
-  return () => query.removeEventListener('change', callback);
+  query.addEventListener('change', callback);navigator.connection?.addEventListener?.('change',callback);
+  return () => {query.removeEventListener('change', callback);navigator.connection?.removeEventListener?.('change',callback);};
 }
-const reduced = () => matchMedia(preference).matches;
+const reduced = () => matchMedia(preference).matches || Boolean(navigator.connection?.saveData);
 function manuallyPaused() {
   try { return localStorage.getItem('parth-motion') === 'paused'; }
   catch { return false; }
@@ -104,9 +104,9 @@ export default function CaseStudy({ id }) {
   if (!project) return <main className="case-page"><h1>Project not found</h1><a href="/#work">Return to projects</a></main>;
 
   return <main className="case-page" id="main">
-    <PrintAtmosphere quiet={quiet}/>
+    <a className="skip-link" href="#case-content">Skip to case study</a><PrintAtmosphere quiet={quiet}/>
     <nav ref={nav} className="case-nav case-bar" aria-label="Project navigation"><a href="/#work">← All projects</a><a href="/">Parth Dhage</a></nav>
-    <header className="case-header">
+    <header className="case-header" id="case-content">
       <p className="enhance-label">{project.category} · {project.status}</p>
       <h1>{project.title}</h1>
       <p>{project.summary}</p>

@@ -11,7 +11,7 @@ function flecks(seed,count){
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480"><path fill="white" d="${path}"/></svg>`;
   return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
 }
-const near=flecks(37,88),far=flecks(91,154);
+const near=flecks(37,128),far=flecks(91,200);
 function sparks(seed,count){
   let shapes='';
   const random=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
@@ -21,7 +21,7 @@ function sparks(seed,count){
   }
   return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640">'+shapes+'</svg>')+'")';
 }
-const glow=sparks(213,52);
+const glow=sparks(213,72);
 
 // A single adaptive canvas supplies pointer-reactive particles even over opaque
 // sections. It is decorative, never intercepts scrolling and does not use React state.
@@ -34,7 +34,7 @@ function useInteractiveField(ref, quiet) {
     const ctx=canvas.getContext('2d', {alpha:true});
     if(!ctx)return;
     let width=0,height=0,ratio=1,frame=0,last=0,particles=[],px=-1000,py=-1000,tx=-1000,ty=-1000,strength=0,target=0;
-    let mobile=false,limited=false,disposed=false,touchId=null,touchStart=null;
+    let mobile=false,limited=false,disposed=false,touchId=null,touchStart=null,focused=true,resizeTimer=0;
     const ripples=[];
     // Low-resolution velocity and wave fields; particles are passive water tracers.
     let cols=0,rows=0,spacing=32,water,prev,next,flowX,flowY;
@@ -102,29 +102,31 @@ function useInteractiveField(ref, quiet) {
       }
     }
     const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
-    const allowed=()=>!quiet&&!reduced.matches&&!connection?.saveData&&!document.hidden;
+    const allowed=()=>!quiet&&!reduced.matches&&!connection?.saveData&&!document.hidden&&focused;
     function stop(){cancelAnimationFrame(frame);frame=0;last=0;}
     function clear(){ctx.clearRect(0,0,width,height);}
     function resize(){
       mobile=coarse.matches;
       limited=navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4;
       width=window.innerWidth;height=window.innerHeight;
-      ratio=Math.min(window.devicePixelRatio||1,mobile||limited?1:1.5,Math.sqrt(1800000/Math.max(1,width*height)));
+      ratio=Math.min(window.devicePixelRatio||1,mobile||limited?1:1.25,Math.sqrt(1000000/Math.max(1,width*height)));
       canvas.width=Math.max(1,Math.round(width*ratio));canvas.height=Math.max(1,Math.round(height*ratio));
       ctx.setTransform(ratio,0,0,ratio,0,0);
       fieldResize();
-      const count=mobile?36:limited?46:Math.min(112,Math.max(62,Math.round(width*height/15000)));
+      const count=mobile?58:limited?72:Math.min(220,Math.max(116,Math.round(width*height/6500)));
       particles=Array.from({length:count},(_,i)=>({
         x:Math.random()*width,y:Math.random()*height,vx:0,vy:0,
         dx:(Math.random()-.5)*.12,dy:(Math.random()-.5)*.12,phase:Math.random()*Math.PI*2,
-        r:.65+Math.random()*1.25,a:.3+Math.random()*.5,accent:i%5===0,
+        r:.65+Math.random()*1.25,a:.3+Math.random()*.5,accent:i%11===0,
       }));
+      canvas.dataset.count=particles.length;
+      canvas.dataset.quality=mobile||limited?'economy':'full';
       sync();
     }
     function draw(now){
       frame=0;
       if(disposed||!allowed())return;
-      const interval=mobile||limited||quality===0?1000/30:1000/45;
+      const interval=mobile||limited||quality===0?1000/24:1000/30;
       if(last&&now-last<interval-2){frame=requestAnimationFrame(draw);return;}
       const started=performance.now();
       const dt=clamp((now-(last||now-16.7))/16.7,.5,2.5);last=now;
@@ -187,7 +189,10 @@ function useInteractiveField(ref, quiet) {
         if(p.x<-5)p.x=width+5;if(p.x>width+5)p.x=-5;
         if(p.y<-5)p.y=height+5;if(p.y>height+5)p.y=-5;
         const nearby=Math.max(pulse,d<radius?Math.max(0,1-d/radius)*strength:0);
-        ctx.fillStyle=p.accent?'rgba(242,255,61,'+(p.a*.58+nearby*.32)+')':'rgba(180,231,220,'+(p.a*.44+nearby*.38)+')';
+        // Keep the reading column quiet while the margins carry denser movement.
+        const margin=Math.pow(Math.abs(p.x/Math.max(width,1)-.5)*2,2);
+        const ink=.28+.72*margin;
+        ctx.fillStyle=p.accent?'rgba(242,255,61,'+((p.a*.58+nearby*.32)*ink)+')':'rgba(180,231,220,'+((p.a*.54+nearby*.38)*ink)+')';
         ctx.beginPath();ctx.arc(p.x,p.y,p.r+nearby*.75,0,Math.PI*2);ctx.fill();
         if(!mobile&&!limited&&nearby>.38){
           ctx.strokeStyle='rgba(169,227,215,'+(nearby*.16)+')';ctx.lineWidth=.65;
@@ -195,14 +200,15 @@ function useInteractiveField(ref, quiet) {
         }
       }
       const cost=performance.now()-started;
-      slowFrames=cost>12?slowFrames+1:Math.max(0,slowFrames-1);
+      slowFrames=cost>8?slowFrames+1:Math.max(0,slowFrames-1);
       if(slowFrames>=12&&quality===1){
         quality=0;
-        if(particles.length>65)particles.length=65;
+        if(particles.length>100)particles.length=100;
+        canvas.dataset.count=particles.length;canvas.dataset.quality='economy';
       }
       frame=requestAnimationFrame(draw);
     }
-    function sync(){if(allowed()){if(!frame)frame=requestAnimationFrame(draw);}else{stop();clear();target=strength=0;ripples.length=0;pendingStroke=null;pointerTime=0;}}
+    function sync(){canvas.dataset.running=String(allowed());if(allowed()){if(!frame)frame=requestAnimationFrame(draw);}else{stop();clear();target=strength=0;ripples.length=0;pendingStroke=null;pointerTime=0;}}
     function track(e){
       if(!allowed()||e.target.closest?.('dialog[open]'))return;
       if(e.pointerType==='touch'&&e.pointerId!==touchId)return;
@@ -235,21 +241,24 @@ function useInteractiveField(ref, quiet) {
       }
     }
     function leave(e){if(!e.relatedTarget)target=0;}
-    function blur(){target=0;touchId=null;}
+    function blur(){target=0;touchId=null;focused=false;sync();}
+    function focus(){focused=true;sync();}
+    function scheduleResize(){clearTimeout(resizeTimer);resizeTimer=setTimeout(resize,160);}
     const controller=new AbortController(),opts={passive:true,signal:controller.signal};
-    window.addEventListener('resize',resize,opts);
+    window.addEventListener('resize',scheduleResize,opts);
     window.addEventListener('pointermove',track,opts);
     window.addEventListener('pointerdown',down,opts);
     window.addEventListener('pointerup',up,opts);
     window.addEventListener('pointercancel',up,opts);
     window.addEventListener('pointerout',leave,opts);
     window.addEventListener('blur',blur,opts);
+    window.addEventListener('focus',focus,opts);
     document.addEventListener('visibilitychange',sync,opts);
     coarse.addEventListener('change',resize);
     reduced.addEventListener('change',sync);
     connection?.addEventListener?.('change',sync);
     resize();
-    return()=>{disposed=true;stop();clear();controller.abort();coarse.removeEventListener('change',resize);reduced.removeEventListener('change',sync);connection?.removeEventListener?.('change',sync);};
+    return()=>{disposed=true;stop();clear();clearTimeout(resizeTimer);controller.abort();coarse.removeEventListener('change',resize);reduced.removeEventListener('change',sync);connection?.removeEventListener?.('change',sync);};
   },[ref,quiet]);
 }
 
@@ -259,16 +268,20 @@ export default function PrintAtmosphere({quiet}){
   useEffect(()=>{
     const el=ref.current,connection=navigator.connection;
     const small=matchMedia('(max-width:767px), (pointer:coarse)');
+    let focused=true;
     function update(){
       const limited=connection?.saveData || navigator.deviceMemory<=4 || navigator.hardwareConcurrency<=4;
       el.dataset.density=limited?'low':small.matches?'medium':'full';
-      el.dataset.still=Boolean(quiet || document.hidden || connection?.saveData);
+      el.dataset.still=Boolean(quiet || document.hidden || !focused || connection?.saveData);
     }
+    const blur=()=>{focused=false;update();},focus=()=>{focused=true;update();};
+    window.addEventListener('blur',blur);window.addEventListener('focus',focus);
     update();
     small.addEventListener('change',update);
     connection?.addEventListener?.('change',update);
     document.addEventListener('visibilitychange',update);
     return ()=>{
+      window.removeEventListener('blur',blur);window.removeEventListener('focus',focus);
       small.removeEventListener('change',update);
       connection?.removeEventListener?.('change',update);
       document.removeEventListener('visibilitychange',update);

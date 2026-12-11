@@ -4,6 +4,7 @@ import './index.css';
 import './effects.css';
 import './projects.css';
 import './enhancements.css';
+import './readability.css';
 
 const CaseStudy = lazy(() => import('./components/CaseStudy'));
 const App = lazy(() => import('./App'));

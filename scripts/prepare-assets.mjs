@@ -7,11 +7,11 @@ for (const font of ['@fontsource-variable/inter', '@fontsource/ibm-plex-mono']) 
   const name = font.split('/')[1];
   copyFileSync(new URL(`node_modules/${font}/LICENSE`, root), new URL(`public/assets/${name}-license.txt`, root));
 }
-for (const obsolete of ['varcas-team-v1.webp', 'varcas-team.jpg', 'parth-portrait-v1.webp']) rmSync(new URL(`public/assets/${obsolete}`, root), { force: true });
+for (const obsolete of ['Parth_Dhage_Resume.pdf', 'varcas-team-v1.webp', 'varcas-team.jpg', 'parth-portrait-v1.webp']) rmSync(new URL(`public/assets/${obsolete}`, root), { force: true });
 const coreAssets = [
   'print-wear.svg', 'paper-grain.svg', 'favicon.svg', 'parth-portrait-illustrated-v2.webp',
   'varcas-vehicle-v1.webp', 'varcas-workshop.jpg', 'emotion-model.json', 'gpa-notebook-results.png', 'social-preview.png',
-  'Parth_Dhage_Master_Resume_Credentials.pdf', 'Parth_Dhage_Resume.pdf',
+  'Parth_Dhage_Master_Resume_Credentials.pdf',
 ];
 const previewAssets = readdirSync(new URL('assets/', root)).filter(file => /-preview\.(mp4|webp)$/.test(file));
 for (const file of [...coreAssets, ...previewAssets]) {

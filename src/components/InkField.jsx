@@ -9,7 +9,7 @@ function subscribe(callback) {
   navigator.connection?.addEventListener?.('change', callback);
   return () => { media.removeEventListener('change', callback); navigator.connection?.removeEventListener?.('change', callback); };
 }
-function capable() { return matchMedia(query).matches && !navigator.connection?.saveData; }
+function capable() { return matchMedia(query).matches && !navigator.connection?.saveData && !(navigator.hardwareConcurrency<=4 || navigator.deviceMemory<=4); }
 const vertex = 'attribute vec2 aPosition;void main(){gl_Position=vec4(aPosition,0.,1.);}';
 const fragment = `
 precision mediump float;
@@ -57,8 +57,10 @@ void main(){
  color*=.78+.22*smoothstep(0.,.75,uv.y);
  gl_FragColor=vec4(color,1.);
 }`;
-export default function InkField({ quiet }) {
+export default function InkField({ quiet, suspended=false }) {
   const ref = useRef(null);
+  const suspendedRef=useRef(suspended),control=useRef(null);
+  useEffect(()=>{suspendedRef.current=suspended;control.current?.();},[suspended]);
   const enabled = useSyncExternalStore(subscribe, capable, () => false);
   useEffect(() => {
     const canvas = ref.current;
@@ -85,14 +87,14 @@ export default function InkField({ quiet }) {
     canvas.dataset.flow=fluid?'advection':'analytic';
     const debug = gl.getExtension('WEBGL_debug_renderer_info');
     const software = debug && /swiftshader|llvmpipe|software/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
-    const fps = software ? 30 : 60, scale = software ? .3 : .55;
+    const fps = software ? 24 : 30, scale = software ? .28 : .42;
     const strokes = [], vectors = new Float32Array(40), strengths = new Float32Array(10);
     let frame = 0, lastFrame = 0, until = 0, clock = 0, lastTime = 0, previous = null, visible = true, disposed = false;
     const visibleZones = new Set();
     canvas.dataset.mode = 'gpu';
     function render(now) {
       frame = 0;
-      if (disposed || !visible || document.hidden) return;
+      if (disposed || !visible || document.hidden || suspendedRef.current) return;
       if (now-lastFrame >= 1000/fps) {
         const dt = Math.min(70, now-(lastTime||now)); clock+=dt*.001;lastTime=now;lastFrame=now;
         const texture=fluid?.step(dt*.001||1/fps,pointerVector,impulse,innerWidth/innerHeight)||neutral;gl.useProgram(program);gl.viewport(0,0,canvas.width,canvas.height);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,2,gl.FLOAT,false,0,0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.uniform1i(uniform.uFlow,0);impulse=0;
@@ -104,7 +106,7 @@ export default function InkField({ quiet }) {
       if(now<until) frame=requestAnimationFrame(render);
       else lastTime=0;
     }
-    function wake(duration=1200) { if(disposed||!visible||document.hidden)return;until=Math.max(until,performance.now()+duration);if(!frame)frame=requestAnimationFrame(render); }
+    function wake(duration=1200) { if(disposed||!visible||document.hidden||suspendedRef.current)return;until=Math.max(until,performance.now()+duration);if(!frame)frame=requestAnimationFrame(render); }
     function stop() { cancelAnimationFrame(frame);frame=0;lastTime=0;previous=null; }
     function resize() {
       const ratio=Math.min(scale,960/innerWidth);canvas.width=Math.max(1,Math.round(innerWidth*ratio));canvas.height=Math.max(1,Math.round(innerHeight*ratio));gl.viewport(0,0,canvas.width,canvas.height);wake(400);
@@ -123,8 +125,9 @@ export default function InkField({ quiet }) {
     function lost(event) { event.preventDefault();disposed=true;stop();canvas.dataset.mode='static'; }
     canvas.addEventListener('webglcontextlost',lost);
     window.addEventListener('pointermove',pointer,{passive:true});window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',resize,{passive:true});window.addEventListener('blur',stop);document.addEventListener('visibilitychange',visibility);
+    control.current=()=>{if(suspendedRef.current)stop();else wake(350);};
     resize();wake(2000);
-    return () => { disposed=true;stop();observer.disconnect();fluid?.dispose();if(neutral)gl.deleteTexture(neutral);canvas.dataset.mode='static';canvas.removeEventListener('webglcontextlost',lost);window.removeEventListener('pointermove',pointer);window.removeEventListener('scroll',scroll);window.removeEventListener('resize',resize);window.removeEventListener('blur',stop);document.removeEventListener('visibilitychange',visibility);gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs); };
+    return () => { disposed=true;control.current=null;stop();observer.disconnect();fluid?.dispose();if(neutral)gl.deleteTexture(neutral);canvas.dataset.mode='static';canvas.removeEventListener('webglcontextlost',lost);window.removeEventListener('pointermove',pointer);window.removeEventListener('scroll',scroll);window.removeEventListener('resize',resize);window.removeEventListener('blur',stop);document.removeEventListener('visibilitychange',visibility);gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs); };
   }, [enabled,quiet]);
   return <div className="ink-field" aria-hidden="true"><canvas ref={ref} /></div>;
 }

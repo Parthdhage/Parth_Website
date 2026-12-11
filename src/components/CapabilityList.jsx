@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import data from '../data.json';
 
 const areas = [
@@ -9,13 +10,15 @@ const areas = [
   ['Embedded systems', 'ebaja', 'For Team VARCAS, I simulated control circuits and faults in Proteus, worked on the vehicle layout in CATIA and wrote embedded C for controller interfaces. I helped integrate and test the electrical system on the vehicle.', 'Proteus / CATIA / Embedded C'],
 ];
 
-export default function CapabilityList({ onOpen }) {
+function CapabilityList({ onOpen }) {
   return <div className="evidence-list">{areas.map(([name,id,description,tools],i)=>{
     const project=data.projects.find(p=>p.id===id);
     return <article key={id}>
       <h3><span>0{i+1}</span>{name}</h3>
-      <div><p>{description}</p><small>{tools}</small></div>
-      <button className="paper-link" type="button" onClick={e=>onOpen(project,e.currentTarget)}>{project.title} ↗</button>
+      <div><p>{description}</p><small>{tools}</small>
+      <button className="paper-link" type="button" onClick={e=>onOpen(project,e.currentTarget)}>{project.title} ↗</button></div>
     </article>;
   })}</div>;
 }
+
+export default memo(CapabilityList);

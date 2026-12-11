@@ -18,8 +18,9 @@ export default function SplitText({ as: Tag='span', children, quiet=false, class
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(e=>e.isIntersecting)) return;
       observer.disconnect();
+      const wordNodes=[...el.querySelectorAll('.split-word')];
       const lines = [];
-      for (const word of el.querySelectorAll('.split-word')) {
+      for (const word of wordNodes) {
         const top = word.offsetTop;
         if (!lines.length || Math.abs(lines.at(-1).top-top)>3) lines.push({top,words:[]});
         lines.at(-1).words.push(word);

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { ArrowUpRight, BookOpen, Award } from 'lucide-react';
 
 const papers = [{
@@ -69,6 +70,8 @@ function Paper({ paper }) {
   </article>;
 }
 
-export default function Research() {
+function Research() {
   return <div className="research-list">{papers.map(paper => <Paper key={paper.id} paper={paper}/>)}</div>;
 }
+
+export default memo(Research);

@@ -1,17 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Braces, ChartNoAxesCombined, Code2, Cpu, Database, Play, Terminal } from 'lucide-react';
+import { ArrowUpRight, Play, Terminal } from 'lucide-react';
 import data from '../data.json';
 import { caseUrl, flagshipIds, profile, shortResume } from '../portfolio';
 
 const roles = ['Python Developer', 'ML Engineer', 'Data Enthusiast'];
 const tools = [...new Set(data.projects.flatMap(project => project.tags))];
-function toolIcon(tool) {
-  if (['XGBoost', 'Scikit-learn', 'TF-IDF', 'Altair'].includes(tool)) return ChartNoAxesCombined;
-  if (['SQLite', 'Pandas'].includes(tool)) return Database;
-  if (['Embedded C', 'CATIA', 'Proteus', 'Electrical integration'].includes(tool)) return Cpu;
-  if (['FastAPI', 'Express', 'Flask'].includes(tool)) return Braces;
-  return Code2;
-}
 const commandLinks = {
   about: [['About Parth', '#about']],
   projects: flagshipIds.map(id => [data.projects.find(project => project.id === id).title, caseUrl(id)]),
@@ -88,18 +81,17 @@ export function FeaturedWork({ quiet }) {
 export function Toolkit() {
   const [selected, setSelected] = useState(tools[0]);
   const matches = data.projects.filter(project => project.tags.includes(selected));
-  return <div id="toolkit" className="enhance-panel">
-    <h3>Find projects by technology</h3>
+  return <details id="toolkit" className="enhance-panel disclosure-panel">
+    <summary>Find projects by technology</summary>
     <div className="enhance-actions" role="group" aria-label="Technologies">
       {tools.map(tool => {
-        const Icon = toolIcon(tool);
         return <button key={tool} type="button" className="subtle-button"
-          aria-pressed={selected === tool} onClick={() => setSelected(tool)}><Icon size={16} aria-hidden="true"/>{tool}</button>;
+          aria-pressed={selected === tool} onClick={() => setSelected(tool)}>{tool}</button>;
       })}
     </div>
     <ul className="toolkit-results" aria-live="polite" aria-label={`${selected} projects`}>{matches.map(project =>
       <li key={project.id}><a href={caseUrl(project.id)}>{project.title} ↗</a></li>)}</ul>
-  </div>;
+  </details>;
 }
 
 export function DeveloperTerminal() {
@@ -193,8 +185,8 @@ export function BuildingNow() {
 }
 
 export function Achievements() {
-  return <section className="enhance-panel" aria-labelledby="achievements-title">
-    <h3 id="achievements-title">Achievements & credentials</h3>
+  return <details className="enhance-panel disclosure-panel" aria-labelledby="achievements-title">
+    <summary id="achievements-title">Achievements & all six credentials</summary>
     <div className="enhance-cards achievements">
       <figure className="enhance-card">
         <img src="/assets/varcas-workshop.jpg" alt="Students working on a prototype frame in the workshop" width="1200" height="900" loading="lazy" decoding="async" />
@@ -206,7 +198,7 @@ export function Achievements() {
     <ul className="credential-badges">{data.credentials.map(item => <li key={item.id}>
       <a href={item.href} target="_blank" rel="noreferrer"><span>{item.issuer} · {item.date}</span>{item.title} ↗</a>
     </li>)}</ul>
-  </section>;
+  </details>;
 }
 
 export function GitHubActivity({ quiet }) {

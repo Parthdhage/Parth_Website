@@ -52,3 +52,11 @@ The contact form prepares an email draft until EmailJS is configured. To enable 
 ## Validation
 
 Browser checks cover responsive layouts, project navigation, keyboard access, dialogs, reduced motion, touch input, and resume integrity. Contact checks prepare drafts without sending email. Windows browser tests and phone emulation do not replace testing on physical devices.
+
+## Rendering and readability
+
+Project titles, summaries and results appear before optional video previews. Technology and achievement panels open on demand. Dialog content loads only when requested. Hero, project browser, research and capability sections retain their rendered output when navigation alone changes.
+
+The shared particle field targets 30 frames per second on desktop and 24 on mobile or constrained devices. It uses up to 220 interactive particles on a large display, 58 on mobile and 72 on constrained desktops, with a canvas pixel budget and automatic quality reduction. Particle opacity is lower through the central reading column. Rendering pauses for hidden tabs, an unfocused window, open dialogs, reduced motion and data-saving preferences.
+
+Stable JSON and PDF assets revalidate on each visit. Hashed scripts, styles and fonts retain immutable caching.

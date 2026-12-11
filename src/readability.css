@@ -1,0 +1,137 @@
+:root {
+  --reading: #d5e3e1;
+  --reading-muted: #b4c9c7;
+  --content-width: 1440px;
+}
+
+/* Large display type carries the print texture. Body copy stays clear. */
+body { font-weight: 400; }
+.section-title { font-size: clamp(42px, 6.6vw, 104px); line-height: 1.03; }
+.studio-section { padding-block: clamp(64px, 7vw, 100px); }
+.section-marker { margin-bottom: clamp(32px, 4vw, 56px); font-size: 12px; }
+.section-marker p { font-size: 11px; }
+.micro, .eyebrow, .enhance-label { font-size: 12px; letter-spacing: .04em; }
+p { overflow-wrap: break-word; }
+:where(h1, h2, h3, h4) { text-wrap: balance; }
+:where(p, small) { text-wrap: pretty; }
+.tool-list { font-size: 13px; line-height: 1.9; }
+.profile-introduction > p { max-width: 62ch; font-size: clamp(18px, 1.5vw, 23px); line-height: 1.7; letter-spacing: -.015em; }
+.profile-note > p:last-of-type, .contact-grid > div > p { color: var(--reading-muted); font-size: 16px; line-height: 1.8; max-width: 60ch; }
+.profile-spread { margin-top: 64px; }
+.profile-caption .paper-link, .profile-note .paper-link { font-size: 12px; }
+.profile-portrait figcaption { font-size: 11px; }
+
+/* The index comes first. Longer recordings remain one click away. */
+.work-heading { padding-bottom: 0; }
+.work-heading .work-intro { max-width: var(--content-width); margin-inline: auto; }
+.work-toolbar { max-width: var(--content-width); margin-inline: auto; margin-top: 24px; }
+.project-browser { max-width: calc(var(--content-width) + 2 * var(--gutter)); gap: clamp(28px, 4vw, 64px); padding-bottom: 32px; grid-template-columns: minmax(290px, .8fr) minmax(0, 1.35fr); }
+.project-index { position: sticky; top: 105px; }
+.project-index button { font-weight: 600; min-height: 72px; font-size: clamp(18px, 1.5vw, 23px); }
+.project-index small { font-weight: 400; font-size: 12px; margin-top: 6px; }
+.index-number { font-size: 12px; }
+.preview-heading h3 { font-size: clamp(28px, 2.9vw, 42px); font-weight: 650; -webkit-mask-image: none; mask-image: none; }
+.preview-heading > span { font-size: 11px; color: var(--reading-muted); }
+.preview-label { margin: 20px 0 7px; font: 500 11px/1.5 var(--font-mono); color: var(--reading-muted); text-transform: uppercase; letter-spacing: .06em; }
+.preview-summary { font-size: 17px; line-height: 1.8; color: var(--reading); max-width: 63ch; }
+.preview-tools { font-size: 12px; line-height: 1.9; margin-block: 18px 8px; }
+.preview-actions { gap: 4px 22px; }
+.preview-actions .paper-link { font-size: 12px; }
+.preview-result { margin-top: 18px; border-left: 2px solid var(--accent); padding-left: 15px; }
+.preview-result > div { display: flex; flex-direction: column-reverse; align-items: start; gap: 3px; }
+.preview-result dd { color: var(--accent); font-size: 26px; font-weight: 600; line-height: 1.1; }
+.preview-result dt { color: var(--reading-muted); font-size: 13px; line-height: 1.5; }
+.demo-caption p { font-size: 14px; color: var(--reading); }
+.demo { margin-block: 20px 14px; }
+.project-previews { width: calc(100% - 2 * var(--gutter)); max-width: var(--content-width); margin: 0 auto 56px; border-block: 1px solid var(--line); padding-block: 10px; }
+.project-previews > summary, .disclosure-panel > summary { font-size: 16px; font-weight: 600; min-height: 48px; padding-block: 12px; color: var(--paper); }
+.project-previews .featured-work { margin-block: 20px; }
+.enhance-card > span:last-child, .enhance-card p { font-size: 16px; line-height: 1.75; }
+
+/* Put methods and their supporting work in the same reading column. */
+.evidence-list { margin-top: 36px; }
+.evidence-list article { grid-template-columns: minmax(220px, .75fr) minmax(0, 1.4fr); gap: 24px 6vw; padding-block: 32px; max-width: var(--content-width); margin-inline: auto; }
+.evidence-list h3 { font-size: clamp(23px, 2.2vw, 34px); line-height: 1.25; }
+.evidence-list p { font-size: 17px; color: var(--reading); line-height: 1.85; max-width: 65ch; }
+.evidence-list small { font-size: 12px; line-height: 1.8; margin-block: 12px 6px; color: var(--reading-muted); }
+.evidence-list button { justify-self: start; font-size: 12px; }
+.disclosure-panel { background: transparent; padding: 12px 20px; }
+.disclosure-panel[open] > summary { margin-bottom: 18px; }
+.enhance-panel > p { max-width: 68ch; font-size: 16px; line-height: 1.8; }
+.terminal-body { line-height: 1.75; }
+.terminal-output { margin-bottom: 16px; }
+.terminal-form input { min-height: 46px; }
+.terminal-commands button { min-height: 44px; font-size: 13px; }
+.timeline-entry > summary strong { font-size: 21px; line-height: 1.45; margin-block: 8px 4px; }
+.timeline-entry > p { max-width: 65ch; font-size: 16px; line-height: 1.85; color: var(--reading-muted); }
+.credential-summary p { font-size: 15px; line-height: 1.8; }
+.credential-summary .paper-link { font-size: 12px; }
+.experience-grid { margin-top: 50px; }
+.research-summary { font-size: 17px; line-height: 1.85; max-width: 68ch; color: var(--reading); }
+.research-authors, .research-facts dd { font-size: 14px; line-height: 1.8; }
+.research-title { max-width: 34ch; line-height: 1.25; font-size: clamp(25px, 2.5vw, 36px); }
+.research-kicker, .research-keywords, .research-doi { font-size: 12px !important; }
+.research-list { margin-top: 48px; }
+.research-paper { padding-block: 42px; }
+.project-detail section > p, .walkthrough-panel p, .case-header > p:nth-of-type(2) { font-size: 17px; line-height: 1.8; max-width: 65ch; }
+.evaluation-grid p, .evaluation-grid span { font-size: 13px; line-height: 1.65; }
+.form-label { font-size: 14px; }
+.form-input { font-size: 16px; }
+.case-page { max-width: 76rem; }
+.case-page .enhance-panel { scroll-margin-top: 100px; }
+.case-page .enhance-panel > h2 { font-size: clamp(23px, 2.5vw, 30px); line-height: 1.3; }
+.case-header h1 { line-height: 1.08; }
+.case-list a { padding-block: 10px; min-height: 44px; }
+.matrix-wrap { overscroll-behavior-x: contain; }
+.demo-form small { font-size: 13px; }
+
+/* More movement in open space, less texture over the reading surface. */
+.print-atmosphere { opacity: .82; }
+.print-atmosphere span { opacity: .045; }
+.print-atmosphere::before { opacity: .19; }
+.print-atmosphere::after { opacity: .13; }
+.atmosphere-sparks { opacity: .24; }
+.site-header::before { opacity: var(--nav-progress, 0); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); }
+.site-header, .site-header.at-home { transition: border-radius .2s ease; }
+.hero-location, .engineering-heading, .engineering-hint, .neural-stages, .neural-object .neural-status { font-size: 11px; }
+.neural-object .neural-status { max-width: none; }
+.engineering-info p { font-size: 14px; line-height: 1.7; }
+.engineering-info a { font-size: 12px; }
+.engineering-controls button, .engineering-tools button { font-size: 12px; min-height: 44px; }
+.engineering-controls button { padding-inline: 4px; }
+
+@media (max-width: 850px) {
+  .project-browser { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .project-index { position: static; }
+  .project-index button { min-height: 64px; font-size: 18px; }
+  .evidence-list article { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+@media (max-width: 767px) {
+  .section-marker { margin-bottom: 28px; font-size: 11px; }
+  .section-marker p { font-size: 10px; }
+  .studio-section { padding-block: 56px 68px; }
+  .section-title { font-size: clamp(38px, 10vw, 60px); }
+  .work-heading { padding-block: 32px 0; }
+  .work-toolbar { margin-top: 16px; }
+  .filter-button { font-size: 11px; }
+  .project-index small { font-size: 12px; }
+  .preview-summary, .evidence-list p, .research-summary { font-size: 16px; line-height: 1.85; }
+  .preview-tools { font-size: 12px; }
+  .evidence-list h3 { font-size: 26px; }
+  .profile-spread { margin-top: 40px; }
+  .profile-note > p:last-of-type, .contact-grid > div > p { font-size: 16px; }
+  .profile-portrait figcaption { font-size: 10px; }
+  .hero .hero-liquid-name { font-size: clamp(3.6rem, 18.3vw, 7.6rem); }
+  .hero-description { font-size: 17px; line-height: 1.75; }
+  .engineering-controls button, .engineering-tools button { font-size: 11px; }
+  .engineering-info { flex-wrap: wrap; gap: 12px; }
+  .engineering-info p { max-width: none; }
+  .engineering-info a { min-height: 44px; }
+  .research-facts dd { font-size: 13px; }
+  .project-detail section > p, .walkthrough-panel p { font-size: 16px; }
+  .credential-summary h3 { font-size: 25px; }
+  .contact-grid .paper-link { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .awaiting-print { opacity: 1; }
+}

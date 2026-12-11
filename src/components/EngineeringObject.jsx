@@ -57,7 +57,7 @@ export default function EngineeringObject({quiet}){
     if(!frame.current)frame.current=requestAnimationFrame(()=>{frame.current=0;setAngle(pending.current);});
   }
   function down(e){
-    if(e.button!==0||!e.isPrimary)return;
+    if((e.pointerType==='mouse'&&e.button!==0)||!e.isPrimary)return;
     drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,angle,node:e.target.closest('[data-node]')?.dataset.node,moved:false};
     e.currentTarget.setPointerCapture(e.pointerId);
     setDragging(true);setHovered(null);

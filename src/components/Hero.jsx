@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Terminal } from 'lucide-react';
 import { TypingIntro } from './PortfolioExtras';
 import LiquidText from './LiquidText';
 
 import EngineeringObject from './EngineeringObject';
 
-export default function Hero({ quiet }) {
+function Hero({ quiet }) {
   const root = useRef(null);
   const [visible, setVisible] = useState(true);
   useEffect(() => {
@@ -43,3 +43,5 @@ export default function Hero({ quiet }) {
     </div>
   </section>;
 }
+
+export default memo(Hero);

@@ -24,10 +24,10 @@ export function createFluidMap(gl){
     gl.viewport(0,0,width,height);gl.clearColor(128/255,128/255,0,1);gl.clear(gl.COLOR_BUFFER_BIT);targets.push({texture,framebuffer});
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  const u=Object.fromEntries(['uPrevious','uTexel','uPointer','uDt','uImpulse','uAspect'].map(n=>[n,gl.getUniformLocation(program,n)]));let front=0;
+  const u=Object.fromEntries(['uPrevious','uTexel','uPointer','uDt','uImpulse','uAspect'].map(n=>[n,gl.getUniformLocation(program,n)]));let front=0;const position=gl.getAttribLocation(program,'aPosition');
   return {
     step(dt,pointer,impulse,aspect){
-      gl.useProgram(program);const a=gl.getAttribLocation(program,'aPosition');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+      gl.useProgram(program);const a=position;gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
       gl.bindFramebuffer(gl.FRAMEBUFFER,targets[1-front].framebuffer);gl.viewport(0,0,width,height);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,targets[front].texture);
       gl.uniform1i(u.uPrevious,0);gl.uniform2f(u.uTexel,1/width,1/height);gl.uniform4fv(u.uPointer,pointer);gl.uniform1f(u.uDt,Math.min(.06,dt));gl.uniform1f(u.uImpulse,impulse);gl.uniform1f(u.uAspect,aspect);gl.drawArrays(gl.TRIANGLES,0,6);front=1-front;gl.bindFramebuffer(gl.FRAMEBUFFER,null);return targets[front].texture;
     },
