@@ -1,55 +1,69 @@
-import { memo, useRef, useState } from 'react';
-import ProjectArtwork from './ProjectArtwork';
-import { caseUrl } from '../portfolio';
+import { lazy, memo, Suspense, useRef, useState, useSyncExternalStore } from 'react';
+import ProjectActions from './ProjectActions';
 
-function ProjectStage({ projects, all, quiet, onOpen }) {
-  const [choice, choose] = useState(null);
-  const panel = useRef(null);
+const ProjectArtwork = lazy(() => import('./ProjectArtwork'));
+const layout = '(max-width: 850px)';
+function subscribe(callback) {
+  const query = matchMedia(layout);
+  query.addEventListener('change', callback);
+  return () => query.removeEventListener('change', callback);
+}
+
+function ProjectStage({ projects, all, selection, onSelect, quiet, onOpen }) {
+  const mobile = useSyncExternalStore(subscribe, () => matchMedia(layout).matches, () => false);
   const list = useRef(null);
-  const project = projects.find(item => item.id === choice) || projects[0];
-  if (!project) return null;
+  const [illustrated, setIllustrated] = useState(null);
+  const project = projects.find(item => item.id === selection) || (!mobile ? projects[0] : null);
+  if (!projects.length) return <p>No projects match this filter.</p>;
 
-  function select(id) {
-    choose(id);
-    if (matchMedia('(max-width: 850px)').matches) {
-      requestAnimationFrame(() => {
-        panel.current?.focus({ preventScroll: true });
-        panel.current?.scrollIntoView({ block: 'start' });
-      });
-    }
+  function preview() {
+    return <article key={project.id} id={'preview-' + project.id} className="project-preview" aria-labelledby="preview-title" data-project={project.id}>
+      <div className="preview-heading"><h3 id="preview-title">{project.title}</h3><span>{project.status}</span></div>
+      <p className="preview-summary">{project.summary}</p>
+      <ProjectActions project={project}/>
+      <button type="button" className="paper-link" onClick={event => onOpen(project, event.currentTarget)}>Quick overview ↗</button>
+      <details className="preview-illustration" onToggle={event => setIllustrated(event.currentTarget.open ? project.id : null)}>
+        <summary>Project illustration</summary>
+        {illustrated === project.id && <Suspense fallback={<p role="status">Loading illustration…</p>}><ProjectArtwork project={project} quiet={quiet}/></Suspense>}
+      </details>
+    </article>;
   }
 
-  return <div className="project-browser">
+  function move(event, index) {
+    const { key } = event;
+    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key)) return;
+    event.preventDefault();
+    const next = key === 'Home' ? 0 : key === 'End' ? projects.length - 1
+      : (index + (key === 'ArrowDown' ? 1 : -1) + projects.length) % projects.length;
+    list.current.querySelectorAll('.project-row')[next].focus();
+  }
+
+  return <div className="project-browser portfolio-browser">
     <div className="project-index" ref={list} role="group" aria-label="Choose a project">
-      {projects.map(item => <button key={item.id} type="button" aria-pressed={item === project}
-        aria-controls="project-preview" onClick={() => select(item.id)} onKeyDown={event=>{
-          if(!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
-          event.preventDefault();
-          const index=projects.indexOf(item);
-          const next=event.key==='Home'?0:event.key==='End'?projects.length-1:(index+(event.key==='ArrowDown'?1:-1)+projects.length)%projects.length;
-          choose(projects[next].id);list.current.querySelectorAll('button')[next].focus({preventScroll:true});
-        }}>
-        <span className="index-number">{String(all.indexOf(item)+1).padStart(2,'0')}</span>
-        <span>{item.title}<small>{item.indexLabel}</small></span>
-        <span aria-hidden="true">{item === project ? '↘' : '↗'}</span>
-      </button>)}
+      {projects.map((item, index) => {
+        const expanded = item === project;
+        return <div className="project-index-item" key={item.id}>
+          <button type="button" className="project-row" aria-expanded={expanded}
+            aria-controls={expanded ? 'preview-' + item.id : undefined}
+            onClick={event => {
+              setIllustrated(null);
+              onSelect(mobile && expanded ? null : item.id);
+              if (mobile && !expanded) {
+                const row = event.currentTarget;
+                requestAnimationFrame(() => {
+                  if (row.getBoundingClientRect().bottom > innerHeight - 95) row.scrollIntoView({ block: 'center', behavior: 'instant' });
+                });
+              }
+            }} onKeyDown={event => move(event, index)}>
+            <span className="index-number" aria-hidden="true">{String(all.indexOf(item) + 1).padStart(2, '0')}</span>
+            <span>{item.title}<small>{item.indexLabel}</small></span>
+            <span aria-hidden="true">{expanded ? '−' : '+'}</span>
+          </button>
+          {mobile && expanded && preview()}
+        </div>;
+      })}
     </div>
-    <article key={project.id} id="project-preview" ref={panel} tabIndex={-1} aria-labelledby="preview-title" data-project={project.id}>
-      <div className="preview-heading"><h3 id="preview-title">{project.title}</h3><span>{project.status}</span></div>
-      <ProjectArtwork key={project.id} project={project} quiet={quiet}/>
-      <p className="preview-label">Overview</p><p className="preview-summary">{project.summary}</p>
-      {project.metric && <dl className="preview-result"><div><dt>{project.metric.label}</dt><dd>{project.metric.value}</dd></div></dl>}
-      <p className="preview-tools">{project.tags.join('  /  ')}</p>
-      <div className="preview-actions">
-        <button type="button" className="paper-link" onClick={e=>onOpen(project,e.currentTarget)}>Quick overview ↗</button>
-        <a className="paper-link" href={caseUrl(project.id)}>Read case study ↗</a>
-        {project.live && <a className="paper-link" href={project.live} target="_blank" rel="noopener noreferrer">{project.id==='axlemetry'?'Try Axlemetry live':'Visit website'} ↗</a>}
-        <button type="button" className="back-index" onClick={()=>{
-          list.current.querySelector('[aria-pressed=true]').focus({preventScroll:true});
-          list.current.scrollIntoView({block:'start'});
-        }}>Project index ↑</button>
-      </div>
-    </article>
+    {!mobile && project && preview()}
   </div>;
 }
 

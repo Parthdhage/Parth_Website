@@ -25,10 +25,15 @@ export default function EngineeringObject({quiet}){
   const [hovered,setHovered]=useState(null);
   const [running,setRunning]=useState(false);
   const [dragging,setDragging]=useState(false);
+  const [hidden,setHidden]=useState(() => document.hidden);
+  const still=quiet||hidden;
   const drag=useRef(null),frame=useRef(0),pending=useRef(null),timer=useRef(0);
+  const displayedAngle = useRef(initial);
+  const lastFrame = useRef(0);
   const info=modes.find(m=>m.id===mode);
   const route=selectedRoute(info.seed);
   const active=hovered||selected;
+  const traced=selected==='3-'+route[3];
   const geometry=useMemo(()=>{
     const a=Math.cos(angle.yaw),b=Math.sin(angle.yaw),c=Math.cos(angle.pitch),d=Math.sin(angle.pitch);
     // Bound the projected mesh so it cannot clip at steep rotation angles.
@@ -44,21 +49,60 @@ export default function EngineeringObject({quiet}){
       const pts=nodes.filter(node=>node.layer===l).map(node=>points[node.id]);
       return 'M'+pts.map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1)).join('L')+'Z';
     });
-    return {points,rings,sorted:[...nodes].sort((a,b)=>points[b.id].depth-points[a.id].depth)};
+    const z = edge => (points[edge.a.id].depth + points[edge.b.id].depth) / 2;
+    const edges = [...connections].sort((a,b) => z(b)-z(a));
+    return {points,rings,edges,z,sorted:[...nodes].sort((a,b)=>points[b.id].depth-points[a.id].depth)};
   },[angle]);
   useEffect(()=>()=>{cancelAnimationFrame(frame.current);clearTimeout(timer.current);},[]);
-  useEffect(()=>{if(quiet){clearTimeout(timer.current);setRunning(false);}},[quiet]);
+  useEffect(() => {
+    const update = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, []);
+  useEffect(() => {
+    if (!still) return;
+    clearTimeout(timer.current);
+    stopRotation();
+    setRunning(false);
+  }, [still]);
   const line=(a,b)=>{
     const p=geometry.points[a.id],q=geometry.points[b.id];
     return 'M'+p.x.toFixed(1)+' '+p.y.toFixed(1)+'L'+q.x.toFixed(1)+' '+q.y.toFixed(1);
   };
-  function schedule(next){
-    pending.current=next;
-    if(!frame.current)frame.current=requestAnimationFrame(()=>{frame.current=0;setAngle(pending.current);});
+  function stopRotation() {
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
+    lastFrame.current = 0;
+  }
+  function showAngle(next) {
+    displayedAngle.current = next;
+    setAngle(next);
+  }
+  function easeRotation(now) {
+    const elapsed = lastFrame.current ? now - lastFrame.current : 16;
+    lastFrame.current = now;
+    const weight = 1 - Math.exp(-elapsed / 26);
+    const current = displayedAngle.current;
+    const target = pending.current;
+    const yaw = target.yaw - current.yaw;
+    const pitch = target.pitch - current.pitch;
+    if (Math.abs(yaw) + Math.abs(pitch) < .005) {
+      showAngle(target);
+      stopRotation();
+      return;
+    }
+    showAngle({ yaw: current.yaw + yaw * weight, pitch: current.pitch + pitch * weight });
+    frame.current = requestAnimationFrame(easeRotation);
+  }
+  function schedule(next) {
+    if (still) { showAngle(next); return; }
+    pending.current = next;
+    if (!frame.current) frame.current = requestAnimationFrame(easeRotation);
   }
   function down(e){
     if((e.pointerType==='mouse'&&e.button!==0)||!e.isPrimary)return;
-    drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,angle,node:e.target.closest('[data-node]')?.dataset.node,moved:false};
+    stopRotation();
+    drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,angle:displayedAngle.current,node:e.target.closest('[data-node]')?.dataset.node,moved:false};
     e.currentTarget.setPointerCapture(e.pointerId);
     setDragging(true);setHovered(null);
   }
@@ -76,7 +120,11 @@ export default function EngineeringObject({quiet}){
     drag.current=null;setDragging(false);
     if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
   }
-  function rotate(dx,dy=0){setAngle(a=>({yaw:a.yaw+dx,pitch:clamp(a.pitch+dy,-.65,.65)}));}
+  function rotate(dx,dy=0) {
+    stopRotation();
+    const current = displayedAngle.current;
+    showAngle({ yaw: current.yaw + dx, pitch: clamp(current.pitch + dy, -.65, .65) });
+  }
   function key(e){
     const delta={ArrowLeft:[-.16,0],ArrowRight:[.16,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];
     if(!delta)return;
@@ -84,44 +132,45 @@ export default function EngineeringObject({quiet}){
   }
   function pulse(){
     clearTimeout(timer.current);setSelected(null);setHovered(null);
-    if(quiet){setRunning(false);setSelected('3-'+route[3]);return;}
+    if(still){setRunning(false);setSelected('3-'+route[3]);return;}
     setRunning(true);timer.current=setTimeout(()=>{setRunning(false);setSelected('3-'+route[3]);},2350);
   }
   function selectMode(id){clearTimeout(timer.current);setMode(id);setRunning(false);setSelected(null);setHovered(null);}
-  function reset(){cancelAnimationFrame(frame.current);frame.current=0;clearTimeout(timer.current);setAngle(initial);setRunning(false);setSelected(null);setHovered(null);}
+  function reset(){stopRotation();clearTimeout(timer.current);showAngle(initial);setRunning(false);setSelected(null);setHovered(null);}
   const activeNode=nodes.find(n=>n.id===active);
-  return <div className="engineering-object neural-object" data-still={quiet} data-dragging={dragging} data-running={running}>
-    <div className="engineering-heading"><span>PD / INTELLIGENCE LAB</span><span>FIG. 01 — NEURAL SIGNAL</span></div>
+  return <div className="engineering-object neural-object" data-still={still} data-dragging={dragging} data-running={running && !still} data-traced={traced}>
+    <div className="engineering-heading"><span>Illustrative neural network</span><span>Interactive diagram</span></div>
     <div className="engineering-stage">
       <svg className="engineering-svg neural-svg" viewBox="0 0 520 310" role="img" aria-label="Interactive conceptual neural network. Drag or use arrow keys to rotate, select a node or send a signal." tabIndex={0}
         onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={()=>{drag.current=null;setDragging(false);}} onKeyDown={key}>
         <defs><radialGradient id="neural-field"><stop stopColor="#32766b" stopOpacity=".35"/><stop offset="1" stopColor="#32766b" stopOpacity="0"/></radialGradient></defs>
         <ellipse cx="260" cy="155" rx="253" ry="145" fill="url(#neural-field)"/>
         {geometry.rings.map((d,i)=><path key={i} d={d} fill="#143e4545" stroke="#739f9e" strokeWidth=".7" strokeDasharray="3 5" opacity=".55" pointerEvents="none"/>)}
-        {connections.map(edge=>{
+        {geometry.edges.map(edge=>{
           const routed=edge.a.i===route[edge.a.layer]&&edge.b.i===route[edge.b.layer];
           const linked=active===edge.a.id||active===edge.b.id;
-          return <path key={edge.id} d={line(edge.a,edge.b)} fill="none" className="neural-edge" data-route={routed} data-linked={linked} pointerEvents="none"/>;
+          return <path key={edge.id} d={line(edge.a,edge.b)} fill="none" className="neural-edge" style={{'--edge-opacity': .10 + .19 * clamp((192 - geometry.z(edge)) / 384, 0, 1)}} data-route={routed} data-linked={linked} pointerEvents="none"/>;
         })}
         {connections.filter(edge=>edge.a.i===route[edge.a.layer]&&edge.b.i===route[edge.b.layer]).map(edge=><path key={edge.id} d={line(edge.a,edge.b)} pathLength="100" className="neural-pulse" fill="none" style={{animationDelay:edge.a.layer*.55+'s'}} pointerEvents="none"/>)}
         {geometry.sorted.map(n=>{
           const p=geometry.points[n.id],routed=n.i===route[n.layer],highlight=active===n.id;
+          const radius = clamp(1.02 - p.depth / 750, .78, 1.22);
           return <g key={n.id} data-node={n.id} data-route={routed} data-highlight={highlight} className="neural-node"
             onPointerEnter={e=>{if(e.pointerType==='mouse'&&!drag.current)setHovered(n.id);}} onPointerLeave={()=>setHovered(v=>v===n.id?null:v)}>
             <circle cx={p.x} cy={p.y} r="13" fill="transparent"/>
-            <circle className="neural-node-ring" cx={p.x} cy={p.y} r={highlight?10:7.2} pointerEvents="none"/>
-            <circle className="neural-node-core" cx={p.x} cy={p.y} r={routed?3.6:2.6} pointerEvents="none"/>
+            <circle className="neural-node-ring" cx={p.x} cy={p.y} r={(highlight ? 10 : 7.2) * radius} pointerEvents="none"/>
+            <circle className="neural-node-core" cx={p.x} cy={p.y} r={(routed ? 3.6 : 2.6) * radius} pointerEvents="none"/>
           </g>;
         })}
       </svg>
       <div className="neural-stages" aria-hidden="true">{stageNames.map(name=><span key={name}>{name}</span>)}</div>
-      <div className="engineering-hint"><Move size={13} aria-hidden="true"/> Drag to rotate · Tap a node · Send a signal</div>
+      <div className="engineering-hint"><Move size={13} aria-hidden="true"/> Drag to rotate or tap a node.</div>
     </div>
     <div className="engineering-controls" role="group" aria-label="AI and ML projects">
       {modes.map(m=><button type="button" key={m.id} aria-pressed={mode===m.id} onClick={()=>selectMode(m.id)}>{m.label}</button>)}
     </div>
     <div className="engineering-info">
-      <div><h2>{info.title}</h2><p>{info.copy}</p><p className="neural-status" aria-live="polite">{running?'Signal propagating…':activeNode?stageNames[activeNode.layer]+' / Node '+(activeNode.i+1):'Illustrative network · not a trained model'}</p></div>
+      <div><h2>{info.title}</h2><p>{info.copy}</p><p className="neural-status" aria-live="polite">{running?'Signal propagating…':traced?'Signal reached the output along the highlighted path.':activeNode?stageNames[activeNode.layer]+' / Node '+(activeNode.i+1):'Send a signal to see the path from input to output.'}</p></div>
       <a href={info.href}>{info.link} <ArrowUpRight size={14} aria-hidden="true"/></a>
     </div>
     <div className="engineering-tools" role="group" aria-label="Network controls">

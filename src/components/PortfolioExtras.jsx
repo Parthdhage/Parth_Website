@@ -1,80 +1,32 @@
+import { recordResume } from '../analytics';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Play, Terminal } from 'lucide-react';
+import { Terminal } from 'lucide-react';
 import data from '../data.json';
-import { caseUrl, flagshipIds, profile, shortResume } from '../portfolio';
+import { caseUrl, flagshipProjects, flagshipOutcomes, profile } from '../portfolio';
+import { focusDestination } from '../navigation';
+import { commands, commandSuggestions, findCommand, suggestCommand } from '../commands';
+import ProjectActions from './ProjectActions';
+import EvidenceImage from './EvidenceImage';
 
-const roles = ['Python Developer', 'ML Engineer', 'Data Enthusiast'];
 const tools = [...new Set(data.projects.flatMap(project => project.tags))];
-const commandLinks = {
-  about: [['About Parth', '#about']],
-  projects: flagshipIds.map(id => [data.projects.find(project => project.id === id).title, caseUrl(id)]),
-  skills: [['Explore the toolkit', '#toolkit']],
-  contact: [['Email Parth', 'mailto:dhage.parth82@gmail.com'], ['Contact section', '#contact']],
-  resume: [['Download résumé', shortResume]],
-  demo: [['Try the emotion classifier', '/projects/emotion#try-it']],
-  github: [['GitHub profile', profile]],
-};
 
-export function TypingIntro({ quiet }) {
-  const [role, setRole] = useState(0);
-  const [letters, setLetters] = useState(roles[0].length);
-  const [deleting, setDeleting] = useState(false);
-  useEffect(() => {
-    if (quiet) return;
-    const length = roles[role].length;
-    const delay = deleting ? 32 : letters === length ? 1900 : 60;
-    const timer = setTimeout(() => {
-      if (!deleting && letters === length) setDeleting(true);
-      else if (deleting && letters === 0) {
-        setRole(index => (index + 1) % roles.length);
-        setDeleting(false);
-      } else setLetters(count => count + (deleting ? -1 : 1));
-    }, delay);
-    return () => clearTimeout(timer);
-  }, [role, letters, deleting, quiet]);
-
-  return <p className="typing-intro">
-    <span className="sr-only">Python Developer, ML Engineer and Data Enthusiast</span>
-    <span aria-hidden="true">{quiet ? roles[0] : roles[role].slice(0, letters)}<span className="typing-cursor">▍</span></span>
-  </p>;
-}
-
-function Preview({ project, quiet }) {
-  const [opened, setOpened] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
-    const video = ref.current;
-    if (!video) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) video.pause();
-    });
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, [opened]);
-  useEffect(() => { if (quiet) ref.current?.pause(); }, [quiet]);
-  const poster = `/assets/${project.id}-preview.webp`;
-  if (opened) return <video ref={ref} className="feature-media" aria-label={project.title + ' preview'}
-    src={`/assets/${project.id}-preview.mp4`} controls autoPlay playsInline muted poster={poster}/>;
-  return <button className="feature-play" type="button" aria-label={'Play ' + project.title + ' preview'}
-    onClick={() => setOpened(true)}>
-    <img className="feature-media" src={poster} alt="" loading="lazy" width="960" height="600"/>
-    <span><Play size={19} fill="currentColor" aria-hidden="true"/></span>
-  </button>;
-}
-
-export function FeaturedWork({ quiet }) {
-  return <div className="featured-work" aria-labelledby="featured-title">
-    <h3 id="featured-title" className="enhance-label">Featured projects</h3>
-    <div className="enhance-cards">{flagshipIds.map(id => {
-      const project = data.projects.find(item => item.id === id);
-      return <article className="enhance-card" key={id}>
-        <Preview project={project} quiet={quiet}/>
-        <span className="enhance-label">{project.category}</span>
-        <h4><strong>{project.title}</strong></h4>
-        <span>{project.description}</span>
-        <a className="feature-link" href={caseUrl(id)}>Read case study <ArrowUpRight size={17} aria-hidden="true"/></a>
-      </article>;
-    })}</div>
+export function FeaturedWork() {
+  return <div className="featured-work">
+    <div className="enhance-cards featured-cards">{flagshipProjects.map(project =>
+      <article className="enhance-card featured-card" key={project.id}>
+        <EvidenceImage id={project.id} compact fallback={project}/>
+        <div className="featured-copy">
+          <p className="section-meta">{project.status}</p>
+          <h3>{project.title}</h3>
+          <p>{flagshipOutcomes[project.id]}</p>
+          <ul className="featured-technologies" aria-label="Technologies">
+            {project.tags.slice(0, 3).map(tag => <li key={tag}>{tag}</li>)}
+          </ul>
+          <ProjectActions project={project} placement="featured"/>
+        </div>
+      </article>
+    )}</div>
+    <a className="paper-link browse-all" href="#all-projects">Browse all {data.projects.length} projects <span aria-hidden="true">↘</span></a>
   </div>;
 }
 
@@ -99,6 +51,11 @@ export function DeveloperTerminal() {
   const [command, setCommand] = useState('help');
   const history = useRef([]);
   const cursor = useRef(0);
+  const field = useRef(null);
+  const current = findCommand(command);
+  const prefix = input.trim().toLowerCase();
+  const suggestions = prefix ? commandSuggestions(prefix).slice(0, 4) : [];
+
   function execute(value) {
     const next = value.trim().toLowerCase();
     if (!next) return;
@@ -107,35 +64,43 @@ export function DeveloperTerminal() {
     setCommand(next);
     setInput('');
   }
+
+  function complete(name) {
+    setInput(name);
+    field.current?.focus();
+  }
+
   function recall(event) {
+    if (event.key === 'ArrowRight' && suggestions.length && event.target.selectionStart === input.length) {
+      event.preventDefault();
+      complete(suggestions[0].name);
+    }
     if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
     event.preventDefault();
     cursor.current = Math.max(0, Math.min(history.current.length, cursor.current + (event.key === 'ArrowUp' ? -1 : 1)));
     setInput(history.current[cursor.current] || '');
   }
-  function run(event) {
-    event.preventDefault();
-    execute(input);
-  }
+
   return <details id="terminal" className="enhance-panel dev-terminal">
     <summary><Terminal size={19} aria-hidden="true"/> Developer terminal</summary>
     <div className="terminal-body">
       <div className="terminal-output" aria-live="polite">
-        {command === 'help' && <p>Enter a command or choose one below. Use ↑ and ↓ to recall previous commands.</p>}
-        {command === 'about' && <p>I’m Parth, a Computer Engineering graduate in Pune. I build Python applications, ML models and data tools.</p>}
-        {command === 'skills' && <p>{tools.join(' · ')}</p>}
-        {Object.hasOwn(commandLinks, command) && commandLinks[command].map(([label, href]) =>
-          <a key={label} href={href} download={command==='resume'?'Parth_Dhage_Resume.pdf':undefined}>{label} {command==='resume'?'↓':'↗'}</a>)}
-        {command && command !== 'help' && command !== 'clear' && !Object.hasOwn(commandLinks, command) &&
-          <p>Unknown command. Type help to see the list.</p>}
+        {command === 'help' && <p>Choose a command or type one. Use ↑ and ↓ to recall it and → to complete a suggestion.</p>}
+        {current?.links.map(([label, href]) => <a key={label} href={href} download={current.name === 'resume' || undefined}
+          onClick={current.name === 'resume' ? () => recordResume('short', 'terminal') : href.startsWith('#') ? () => focusDestination(href) : undefined}>{label} {current.name === 'resume' ? '↓' : '↗'}</a>)}
+        {command !== 'help' && command !== 'clear' && !current &&
+          <p>Unknown command “{command}”. Try <button type="button" onClick={() => complete(suggestCommand(command))}>{suggestCommand(command)}</button>.</p>}
       </div>
-      <form onSubmit={run} className="terminal-form">
+      <form onSubmit={event => { event.preventDefault(); execute(input); }} className="terminal-form">
         <label htmlFor="terminal-input">parth@portfolio $</label>
-        <input id="terminal-input" aria-label="Terminal command" autoComplete="off" spellCheck={false} onKeyDown={recall}
-          value={input} maxLength={80} onChange={event => setInput(event.target.value)} />
+        <input ref={field} id="terminal-input" aria-label="Terminal command" autoComplete="off" spellCheck={false} onKeyDown={recall}
+          value={input} maxLength={80} onChange={event => setInput(event.target.value)}/>
         <button className="subtle-button" type="submit">Run</button>
       </form>
-      <div className="terminal-commands">{[...Object.keys(commandLinks), 'help', 'clear'].map(name =>
+      {!!suggestions.length && <div className="terminal-commands" aria-label="Command suggestions">
+        {suggestions.map(({ name }) => <button type="button" key={name} onClick={() => complete(name)}>{name}</button>)}
+      </div>}
+      <div className="terminal-commands" aria-label="Available commands">{[...commands.map(({ name }) => name), 'help', 'clear'].map(name =>
         <button type="button" key={name} onClick={() => execute(name)}>{name}</button>)}</div>
     </div>
   </details>;
@@ -186,17 +151,9 @@ export function BuildingNow() {
 
 export function Achievements() {
   return <details className="enhance-panel disclosure-panel" aria-labelledby="achievements-title">
-    <summary id="achievements-title">Achievements & all six credentials</summary>
-    <div className="enhance-cards achievements">
-      <figure className="enhance-card">
-        <img src="/assets/varcas-workshop.jpg" alt="Students working on a prototype frame in the workshop" width="1200" height="900" loading="lazy" decoding="async" />
-        <figcaption><strong>Team VARCAS</strong><p>Electrical integration and validation for the eBAJA vehicle, 2025–2026.</p></figcaption>
-      </figure>
-      <div className="enhance-card"><strong>Avishkar Zonal Level Competition</strong><p>Represented my college at the research and innovation event.</p></div>
-      <div className="enhance-card"><strong>Software Development Internship</strong><p>Built and tested web components and APIs during the AICTE and EY Global Delivery Services program, Jan–Feb 2025.</p></div>
-    </div>
+    <summary id="achievements-title">View all six credentials</summary>
     <ul className="credential-badges">{data.credentials.map(item => <li key={item.id}>
-      <a href={item.href} target="_blank" rel="noreferrer"><span>{item.issuer} · {item.date}</span>{item.title} ↗</a>
+      <a href={item.href} target="_blank" rel="noreferrer"><span>{item.issuer} · {item.date} · {item.direct ? 'Verify credential' : 'LinkedIn'}</span>{item.title} ↗</a>
     </li>)}</ul>
   </details>;
 }

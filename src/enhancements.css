@@ -463,8 +463,9 @@ a.enhance-card:hover, a.enhance-card:focus-visible, .enhance-actions button[aria
 @media(prefers-reduced-motion:reduce){.engineering-signal{animation:none;}.engineering-wire,.engineering-node,.engineering-object button{transition:none;}}
 
 /* AI core: interactive layered network, using a lightweight SVG projection. */
-.neural-edge {stroke:#86bab6;stroke-width:.65;opacity:.18;transition:stroke .18s,opacity .18s;}
+.neural-edge {stroke:#86bab6;stroke-width:.65;opacity:var(--edge-opacity,.18);transition:stroke .18s,opacity .18s;}
 .neural-edge[data-route=true] {stroke:var(--accent);stroke-width:1.4;opacity:.68;}
+.neural-object[data-traced=true] .neural-edge[data-route=true] {stroke-width:2.1;opacity:1;}
 .neural-edge[data-linked=true] {stroke:#bce8d7;stroke-width:1.6;opacity:.92;}
 .neural-node {cursor:pointer;}
 .neural-node-ring {fill:#0d3035;stroke:#7aabaa;stroke-width:1;opacity:.88;}
@@ -472,7 +473,7 @@ a.enhance-card:hover, a.enhance-card:focus-visible, .enhance-actions button[aria
 .neural-node[data-route=true] .neural-node-ring {stroke:var(--accent);stroke-width:1.3;}
 .neural-node[data-route=true] .neural-node-core,.neural-node[data-highlight=true] .neural-node-core {fill:var(--accent);}
 .neural-node[data-highlight=true] .neural-node-ring {stroke:#f2ff3d;stroke-width:2;}
-.neural-pulse {stroke:#f2ff3d;stroke-width:3.3;stroke-linecap:round;stroke-dasharray:9 91;stroke-dashoffset:100;opacity:0;}
+.neural-pulse {stroke:var(--accent);stroke-width:3.3;stroke-linecap:round;stroke-dasharray:9 91;stroke-dashoffset:100;opacity:0;}
 .neural-object[data-running=true] .neural-pulse {animation:neural-send .7s ease-out both;}
 @keyframes neural-send {0%{opacity:0;stroke-dashoffset:100}15%{opacity:1}85%{opacity:1}100%{opacity:0;stroke-dashoffset:0}}
 .neural-stages {display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font:10px/1.3 var(--font-mono,monospace);text-transform:uppercase;color:#a8c1c5;letter-spacing:.06em;margin:-7px 0 15px;}

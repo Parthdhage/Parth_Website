@@ -1,12 +1,17 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import ArchitectureBoard from './ArchitectureBoard';
+import { recordEvent } from '../analytics';
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import PrintAtmosphere from './PrintAtmosphere';
 import EmotionDemo from './EmotionDemo';
-import ProjectWalkthrough from './ProjectWalkthrough';
+import ProjectActions from './ProjectActions';
+import EvidenceImage from './EvidenceImage';
+import AnalystExample from './AnalystExample';
 import data from '../data.json';
 import { caseUrl, challenges } from '../portfolio';
 import confusion from '../emotionEvaluation.json';
 import gpaEvaluation from '../gpaEvaluation.json';
+
+const ArchitectureBoard = lazy(() => import('./ArchitectureBoard'));
+const ProjectWalkthrough = lazy(() => import('./ProjectWalkthrough'));
 
 const scene = { emotion: 'ml', analyst: 'data', agri: 'software', axlemetry: 'vehicle', gpa: 'regression', varcas: 'website', ebaja: 'controls' };
 const clips = {
@@ -83,12 +88,23 @@ function ModelResults({ id }) {
   </figure>;
 }
 
+function InteractiveDetails({ label, render }) {
+  const [open, setOpen] = useState(false);
+  return <details className="case-interaction" onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary>{label}</summary>
+    {open && <Suspense fallback={<p role="status">Loading interactive details…</p>}>{render()}</Suspense>}
+  </details>;
+}
+
 export default function CaseStudy({ id }) {
   const nav = useRef(null);
   const quiet = useSyncExternalStore(subscribe, reduced, () => true) || manuallyPaused();
   const project = data.projects.find(item => item.id === id);
   useEffect(() => {
-    if (project) document.title = `${project.title} | Parth Dhage`;
+    if (project) {
+      document.title = project.title + ' | Parth Dhage';
+      recordEvent('case_open', { projectId: project.id });
+    }
     let frame=0,last=-1;
     const update=()=>{
       frame=0;
@@ -102,23 +118,21 @@ export default function CaseStudy({ id }) {
     window.addEventListener('scroll',schedule,{passive:true});
     return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);};
   }, [project]);
-  if (!project) return <main className="case-page"><h1>Project not found</h1><a href="/#work">Return to projects</a></main>;
+  if (!project) return <main className="case-page"><h1>Project not found</h1><a href="/#all-projects">Return to projects</a></main>;
 
   return <main className="case-page" id="main">
     <a className="skip-link" href="#case-content">Skip to case study</a><PrintAtmosphere quiet={quiet}/>
-    <nav ref={nav} className="case-nav case-bar" aria-label="Project navigation"><a href="/#work">← All projects</a><a href="/">Parth Dhage</a></nav>
+    <nav ref={nav} className="case-nav case-bar" aria-label="Project navigation"><a href="/#all-projects">← All projects</a><a href="/">Parth Dhage</a></nav>
     <header className="case-header" id="case-content">
       <p className="enhance-label">{project.category} · {project.status}</p>
       <h1>{project.title}</h1>
       <p>{project.summary}</p>
-      <div className="enhance-actions">
-        {id === 'emotion' && <a className="primary-button" href="#try-it">Try the model ↓</a>}
-        {project.live && <a className="primary-button" href={project.live}>Open live project ↗</a>}
-        <a className="subtle-button" href={project.source}>{id === 'ebaja' ? 'View experience' : 'View source'} ↗</a>
-      </div>
+      <ProjectActions project={project} placement="case"/>
     </header>
     {id === 'emotion' && <section className="enhance-panel" id="try-it"><h2>Try the emotion classifier</h2><EmotionDemo /></section>}
-    {clips[id] && <section className="enhance-panel">
+    {id === 'analyst' && <AnalystExample/>}
+    {['emotion', 'analyst', 'axlemetry'].includes(id) && <div className="enhance-panel"><EvidenceImage id={id}/></div>}
+    {clips[id] && <section className="enhance-panel" id="recording">
       <h2>Recorded project preview</h2>
       <figure>
         <video className="project-clip" controls playsInline preload="none" poster={`/assets/${id}-preview.webp`}
@@ -136,15 +150,15 @@ export default function CaseStudy({ id }) {
       <section className="enhance-panel"><h2>Problem</h2><p>{project.description}</p></section>
       <section className="enhance-panel"><h2>My contribution</h2><p>{project.contribution}</p></section>
     </div>
-    <section className="enhance-panel"><h2>Architecture</h2><ArchitectureBoard quiet={quiet} initialScene={scene[id]} /></section>
-    <section className="enhance-panel"><h2>Implementation</h2><ProjectWalkthrough project={project} quiet={quiet} /></section>
+    <section className="enhance-panel"><h2>Architecture</h2><InteractiveDetails label="Explore the architecture" render={() => <ArchitectureBoard quiet={quiet} initialScene={scene[id]}/>}/></section>
+    <section className="enhance-panel" id="implementation"><h2>Implementation</h2><p>{id === 'axlemetry' ? project.summary : project.contribution}</p><InteractiveDetails label="Walk through the implementation" render={() => <ProjectWalkthrough project={project} quiet={quiet}/>}/></section>
     <section className="enhance-panel"><h2>Challenges</h2><p>{challenges[id]}</p></section>
-    <section className="enhance-panel">
+    <section className="enhance-panel" id="results">
       <h2>Results & status</h2>
       {project.evaluation.length > 0 && <dl className="evaluation-grid">
         {project.evaluation.map(item => <div key={item.label}><dt>{item.label}</dt><dd><strong>{item.value}</strong><p>{item.context}</p></dd></div>)}
       </dl>}
-      <ModelResults id={id} />
+      {id === 'emotion' ? <section id="validation-matrix"><h3>Validation confusion matrix</h3><ModelResults id={id}/></section> : <ModelResults id={id}/>}
       <p>{project.statusDetail}</p>
     </section>
     <nav className="case-nav case-list" aria-label="More case studies">{data.projects.filter(item => item.id !== id).map(item =>
