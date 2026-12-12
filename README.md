@@ -6,7 +6,7 @@ Personal portfolio for software engineering, Python, machine learning, and data 
 
 Use Node.js 22.12 or later. Install dependencies with `npm ci`, then start the development server with `npm run dev`.
 
-Run `npm run build` for a production build and `npm run preview` to inspect it. Vercel builds with Vite and serves the `dist` directory.
+Run `npm run check` to build and check published résumé assets and case-study metadata. Run `npm run build` for a production build and `npm run preview` to inspect it. Vercel builds with Vite and serves the `dist` directory.
 
 The build generates a static HTML entry and social metadata for each `/projects/:id` case study. The canonical URL and sitemap use `https://parth-website-tau.vercel.app`.
 
@@ -60,3 +60,9 @@ Project titles, summaries and results appear before optional video previews. Tec
 The shared particle field targets 30 frames per second on desktop and 24 on mobile or constrained devices. It uses up to 220 interactive particles on a large display, 58 on mobile and 72 on constrained desktops, with a canvas pixel budget and automatic quality reduction. Particle opacity is lower through the central reading column. Rendering pauses for hidden tabs, an unfocused window, open dialogs, reduced motion and data-saving preferences.
 
 Stable JSON and PDF assets revalidate on each visit. Hashed scripts, styles and fonts retain immutable caching.
+
+## Maintenance notes
+
+The site design and existing project scope are retained. The one-page and full résumé now have separate published URLs, and build checks guard against omitting either PDF. Student Performance Predictor numbers now describe the shared pipeline on the original 0–4 GPA scale; the earlier notebook chart is labelled historical. Emotion validation and test accuracy are identified separately. AI-Based Data Analyst source and its existing project content were not changed by this maintenance task.
+
+See [change explanation](docs/CHANGES.md). Existing screenshots/clips may show earlier UI states; they are demonstrations, not evidence of a currently hosted ML backend.

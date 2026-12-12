@@ -6,6 +6,7 @@ import ProjectWalkthrough from './ProjectWalkthrough';
 import data from '../data.json';
 import { caseUrl, challenges } from '../portfolio';
 import confusion from '../emotionEvaluation.json';
+import gpaEvaluation from '../gpaEvaluation.json';
 
 const scene = { emotion: 'ml', analyst: 'data', agri: 'software', axlemetry: 'vehicle', gpa: 'regression', varcas: 'website', ebaja: 'controls' };
 const clips = {
@@ -64,20 +65,20 @@ function ModelResults({ id }) {
   if (id === 'emotion') return <ConfusionMatrix/>;
   if (id !== 'gpa') return null;
   const error = metric === 'mse';
-  const models = error ? [['Random Forest', .5266], ['Gradient Boosting', .4615]]
-    : [['Random Forest', .8742], ['Gradient Boosting', .8898]];
+  const models = [['Random Forest', 'random_forest'], ['Gradient Boosting', 'gradient_boosting']].map(([label, key]) => [label, gpaEvaluation.models[key][error ? 'mse' : 'r2']]);
   return <figure className="model-comparison">
-    <figcaption>{error ? 'Mean squared error on the held-out split. Lower is better.' : 'R² on the held-out split. Higher is better.'}</figcaption>
+    <figcaption>{error ? 'Mean squared error on the current 0–4 GPA held-out split. Lower is better.' : 'R² on the current 0–4 GPA held-out split. Higher is better.'}</figcaption>
     <div className="enhance-actions" role="group" aria-label="Regression comparison metric">
       <button className="subtle-button" aria-pressed={error} onClick={() => setMetric('mse')}>MSE</button>
       <button className="subtle-button" aria-pressed={!error} onClick={() => setMetric('r2')}>R²</button>
     </div>
     <ul className="score-list">{models.map(([label, value]) =>
-      <li key={label}><span>{label}</span><meter min="0" max={error ? .6 : 1} value={value} aria-label={label} /><span>{value.toFixed(4)}</span></li>)}</ul>
+      <li key={label}><span>{label}</span><meter min="0" max={error ? .15 : 1} value={value} aria-label={label} /><span>{value.toFixed(4)}</span></li>)}</ul>
     <details>
-      <summary>Open the original Random Forest prediction chart</summary>
+      <summary>Historical notebook chart: earlier 1–10 rescaled target</summary>
+      <p>This historical chart used an earlier 1–10 target rescaling. Current metrics above use the original 0–4 GPA and shared training/serving pipeline.</p>
       <img src="/assets/gpa-notebook-results.png" loading="lazy"
-        alt="Notebook scatterplot comparing actual and predicted scaled GPA for Random Forest" />
+        alt="Historical Random Forest scatterplot on the earlier rescaled GPA target; not current pipeline evaluation" />
     </details>
   </figure>;
 }

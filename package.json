@@ -8,7 +8,9 @@
     "dev": "vite --host 127.0.0.1",
     "prebuild": "node scripts/prepare-assets.mjs",
     "build": "vite build && node scripts/build-project-pages.mjs",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test",
+    "check": "npm run build && npm test"
   },
   "dependencies": {
     "@emailjs/browser": "5.0.3",

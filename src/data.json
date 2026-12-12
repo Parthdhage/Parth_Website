@@ -44,6 +44,11 @@
           "label": "Macro F1",
           "value": "0.87",
           "context": "Validation set"
+        },
+        {
+          "label": "Test accuracy",
+          "value": "88.9%",
+          "context": "2,000 test rows; original saved model, evaluated separately from validation"
         }
       ],
       "indexLabel": "Text classification",
@@ -158,7 +163,7 @@
     {
       "id": "gpa",
       "title": "Student Performance Predictor",
-      "summary": "I built a Flask app that estimates GPA from eight engineered features. I compared regression models on a held-out test set. Gradient Boosting achieved an R² of 0.8898 and reduced mean squared error by 12.36% against Random Forest.",
+      "summary": "A Flask regression demo that estimates GPA on the dataset’s original 0–4 scale. Training and prediction share one fitted pipeline. On a 479-row held-out split, Gradient Boosting achieved R² 0.8897 and RMSE 0.3020.",
       "description": "A regression project comparing models for GPA prediction, with feature engineering and a Flask inference application.",
       "categories": [
         "ai",
@@ -172,11 +177,11 @@
         "Flask"
       ],
       "details": [
-        "Engineered eight model features, including three interaction terms, and applied StandardScaler in the preprocessing pipeline.",
-        "Packaged the trained model as joblib artifacts and served predictions through Flask."
+        "Five raw fields and three interaction terms use the same feature transformation during training and prediction. Absences are days, not a percentage.",
+        "A fitted scikit-learn pipeline includes features, scaling and the regressor. Input validation rejects missing fields and values outside the demo ranges."
       ],
       "metric": {
-        "value": "0.8898",
+        "value": "0.8897",
         "label": "R² on a 20% held-out test split"
       },
       "source": "https://github.com/Parthdhage/Student_Performance_Predictor",
@@ -184,22 +189,22 @@
       "status": "Completed project",
       "category": "Machine learning / Regression",
       "contribution": "Engineered model features, trained and compared regression models, and packaged the selected model for inference.",
-      "statusDetail": "Completed prediction application, previously deployed on Render.",
+      "statusDetail": "Local learning demo with a reproducible training script and input-validation tests. Not externally validated for academic decisions.",
       "evaluation": [
         {
           "label": "R²",
-          "value": "0.8898",
-          "context": "20% held-out test split"
+          "value": "0.8897",
+          "context": "479-row held-out split; original 0–4 GPA"
         },
         {
           "label": "RMSE",
-          "value": "0.6794",
-          "context": "Held-out test split"
+          "value": "0.3020",
+          "context": "GPA units on the 0–4 scale"
         },
         {
           "label": "MSE reduction",
-          "value": "12.36%",
-          "context": "Compared with Random Forest on the held-out split"
+          "value": "12.35%",
+          "context": "Versus Random Forest on the same split"
         }
       ],
       "indexLabel": "Regression model",
