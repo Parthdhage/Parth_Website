@@ -463,7 +463,7 @@ a.enhance-card:hover, a.enhance-card:focus-visible, .enhance-actions button[aria
 @media(prefers-reduced-motion:reduce){.engineering-signal{animation:none;}.engineering-wire,.engineering-node,.engineering-object button{transition:none;}}
 
 /* AI core: interactive layered network, using a lightweight SVG projection. */
-.neural-edge {stroke:#86bab6;stroke-width:.65;opacity:var(--edge-opacity,.18);transition:stroke .18s,opacity .18s;}
+.neural-edge {stroke:#86bab6;stroke-width:.65;transition:stroke .18s;}
 .neural-edge[data-route=true] {stroke:var(--accent);stroke-width:1.4;opacity:.68;}
 .neural-object[data-traced=true] .neural-edge[data-route=true] {stroke-width:2.1;opacity:1;}
 .neural-edge[data-linked=true] {stroke:#bce8d7;stroke-width:1.6;opacity:.92;}

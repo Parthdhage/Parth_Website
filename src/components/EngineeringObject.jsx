@@ -49,9 +49,14 @@ export default function EngineeringObject({quiet}){
       const pts=nodes.filter(node=>node.layer===l).map(node=>points[node.id]);
       return 'M'+pts.map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1)).join('L')+'Z';
     });
-    const z = edge => (points[edge.a.id].depth + points[edge.b.id].depth) / 2;
-    const edges = [...connections].sort((a,b) => z(b)-z(a));
-    return {points,rings,edges,z,sorted:[...nodes].sort((a,b)=>points[b.id].depth-points[a.id].depth)};
+    const coordinates = Object.fromEntries(Object.entries(points).map(([id, point]) =>
+      [id, point.x.toFixed(1) + ' ' + point.y.toFixed(1)]));
+    const edges = connections.map(edge => {
+      const depth = (points[edge.a.id].depth + points[edge.b.id].depth) / 2;
+      const band = depth > 55 ? 0 : depth > -55 ? 1 : 2;
+      return { ...edge, band, path: 'M' + coordinates[edge.a.id] + 'L' + coordinates[edge.b.id] };
+    });
+    return {points,rings,edges,sorted:[...nodes].sort((a,b)=>points[b.id].depth-points[a.id].depth)};
   },[angle]);
   useEffect(()=>()=>{cancelAnimationFrame(frame.current);clearTimeout(timer.current);},[]);
   useEffect(() => {
@@ -65,10 +70,17 @@ export default function EngineeringObject({quiet}){
     stopRotation();
     setRunning(false);
   }, [still]);
-  const line=(a,b)=>{
-    const p=geometry.points[a.id],q=geometry.points[b.id];
-    return 'M'+p.x.toFixed(1)+' '+p.y.toFixed(1)+'L'+q.x.toFixed(1)+' '+q.y.toFixed(1);
-  };
+  const paths = ['', '', ''];
+  let routePath = '';
+  let linkedPath = '';
+  const signal = [];
+  for (const edge of geometry.edges) {
+    const onRoute = edge.a.i === route[edge.a.layer] && edge.b.i === route[edge.b.layer];
+    if (active === edge.a.id || active === edge.b.id) linkedPath += edge.path;
+    else if (onRoute) routePath += edge.path;
+    else paths[edge.band] += edge.path;
+    if (onRoute) signal.push(edge);
+  }
   function stopRotation() {
     cancelAnimationFrame(frame.current);
     frame.current = 0;
@@ -146,12 +158,12 @@ export default function EngineeringObject({quiet}){
         <defs><radialGradient id="neural-field"><stop stopColor="#32766b" stopOpacity=".35"/><stop offset="1" stopColor="#32766b" stopOpacity="0"/></radialGradient></defs>
         <ellipse cx="260" cy="155" rx="253" ry="145" fill="url(#neural-field)"/>
         {geometry.rings.map((d,i)=><path key={i} d={d} fill="#143e4545" stroke="#739f9e" strokeWidth=".7" strokeDasharray="3 5" opacity=".55" pointerEvents="none"/>)}
-        {geometry.edges.map(edge=>{
-          const routed=edge.a.i===route[edge.a.layer]&&edge.b.i===route[edge.b.layer];
-          const linked=active===edge.a.id||active===edge.b.id;
-          return <path key={edge.id} d={line(edge.a,edge.b)} fill="none" className="neural-edge" style={{'--edge-opacity': .10 + .19 * clamp((192 - geometry.z(edge)) / 384, 0, 1)}} data-route={routed} data-linked={linked} pointerEvents="none"/>;
-        })}
-        {connections.filter(edge=>edge.a.i===route[edge.a.layer]&&edge.b.i===route[edge.b.layer]).map(edge=><path key={edge.id} d={line(edge.a,edge.b)} pathLength="100" className="neural-pulse" fill="none" style={{animationDelay:edge.a.layer*.55+'s'}} pointerEvents="none"/>)}
+        {paths.map((path, band) => <path key={band} d={path} fill="none" className="neural-edge"
+          opacity={[.11, .18, .26][band]} pointerEvents="none"/>)}
+        <path d={routePath} fill="none" className="neural-edge" data-route="true" pointerEvents="none"/>
+        <path d={linkedPath} fill="none" className="neural-edge" data-linked="true" pointerEvents="none"/>
+        {signal.map(edge => <path key={edge.id} d={edge.path} pathLength="100" className="neural-pulse" fill="none"
+          style={{ animationDelay: edge.a.layer * .55 + 's' }} pointerEvents="none"/>)}
         {geometry.sorted.map(n=>{
           const p=geometry.points[n.id],routed=n.i===route[n.layer],highlight=active===n.id;
           const radius = clamp(1.02 - p.depth / 750, .78, 1.22);
