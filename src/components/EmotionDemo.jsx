@@ -16,8 +16,8 @@ function Scores({ result, pinned }) {
     {pinned ? <>
       <h3>Compare predictions</h3>
       <dl className="comparison-sentences">
-        <div><dt>Pinned · {pinned.scores[0].label}</dt><dd>{pinned.text}</dd></div>
-        <div><dt>Latest · {result.scores[0].label}</dt><dd>{result.text}</dd></div>
+        <div><dt>Pinned · {pinned.scores[0].label}</dt><dd><q>{pinned.text}</q></dd></div>
+        <div><dt>Latest · {result.scores[0].label}</dt><dd><q>{result.text}</q></dd></div>
       </dl>
       <table className="emotion-comparison">
         <thead><tr><th scope="col">Label</th><th scope="col">Pinned</th><th scope="col">Latest</th></tr></thead>
@@ -30,7 +30,7 @@ function Scores({ result, pinned }) {
       </table>
     </> : <>
       <h3>Prediction <strong>{result.scores[0].label}</strong></h3>
-      <p className="prediction-text">{result.text}</p>
+      <p className="prediction-text"><q>{result.text}</q></p>
       <ul className="score-list">{result.scores.map(({ label, value }) => <li key={label}>
         <span>{label}</span><meter min="0" max="1" value={value} aria-hidden="true"/><span>{percent(value)}</span>
       </li>)}</ul>

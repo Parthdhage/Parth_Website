@@ -43,6 +43,7 @@ function ConfusionMatrix() {
   const total = totals[selected];
   const missed = row.map((value, index) => ({ value, index })).filter(item => item.index !== selected)
     .sort((a, b) => b.value - a.value)[0];
+  const format = (value, rowTotal) => percent ? (100 * value / rowTotal).toFixed(1) + '%' : value;
   return <>
     <div className="enhance-actions" role="group" aria-label="Confusion matrix units">
       <button className="subtle-button" aria-pressed={!percent} onClick={() => setPercent(false)}>Counts</button>
@@ -56,10 +57,22 @@ function ConfusionMatrix() {
         <th scope="row"><button aria-pressed={selected === index} onClick={() => setSelected(index)}>{confusion.labels[index]}</button></th>
         {row.map((value, column) => <td key={confusion.labels[column]} data-correct={index === column}
           style={{ backgroundColor: `rgb(162 191 72 / ${.32 * Math.sqrt(value / totals[index])})` }}>
-          {percent ? (100 * value / totals[index]).toFixed(1) + '%' : value}
+          {format(value, totals[index])}
         </td>)}
       </tr>)}</tbody>
     </table>
+    </div>
+    <div className="matrix-compact">
+      <label>Actual emotion
+        <select value={selected} onChange={event => setSelected(Number(event.target.value))}>
+          {confusion.labels.map((label, index) => <option key={label} value={index}>{label}</option>)}
+        </select>
+      </label>
+      <dl aria-label="Predictions for the selected emotion">
+        {row.map((value, column) => <div key={confusion.labels[column]} data-correct={selected === column}>
+          <dt>{confusion.labels[column]}</dt><dd>{format(value, total)}</dd>
+        </div>)}
+      </dl>
     </div>
     <p aria-live="polite">Select an emotion to inspect its errors. The model identified {correct} of {total} {confusion.labels[selected]} examples correctly ({(100 * correct / total).toFixed(1)}% recall). Its most frequent mix-up was {confusion.labels[missed.index]} ({missed.value} examples).</p>
   </>;
@@ -120,7 +133,7 @@ export default function CaseStudy({ id }) {
   }, [project]);
   if (!project) return <main className="case-page"><h1>Project not found</h1><a href="/#all-projects">Return to projects</a></main>;
 
-  return <main className="case-page" id="main">
+  return <main className="case-page" id="main" data-motion={quiet ? 'paused' : 'playing'}>
     <a className="skip-link" href="#case-content">Skip to case study</a><PrintAtmosphere quiet={quiet}/>
     <nav ref={nav} className="case-nav case-bar" aria-label="Project navigation"><a href="/#all-projects">← All projects</a><a href="/">Parth Dhage</a></nav>
     <header className="case-header" id="case-content">

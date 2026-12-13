@@ -6,7 +6,7 @@ const projects = JSON.parse(readFileSync(new URL('../src/data.json', import.meta
 const output = new URL('../dist/', import.meta.url);
 const original = readFileSync(new URL('index.html', output), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('.vite/manifest.json', output), 'utf8'));
-const origin = 'https://parth-website-tau.vercel.app';
+const origin = new URL(original.match(/<link rel="canonical" href="([^"]+)"/)[1]).origin;
 const href = origin + '/';
 const displayFont = manifest['index.html'].assets.find(file => file.includes('space-grotesk-latin'));
 const fontPreload = '<link rel="preload" as="font" type="font/woff2" href="/' + displayFont + '" crossorigin>';

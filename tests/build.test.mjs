@@ -15,11 +15,13 @@ test('both advertised resume PDFs are published by the real build', () => {
   }
 });
 const projects = JSON.parse(readFileSync(new URL('src/data.json', root))).projects;
-const origin = 'https://parth-website-tau.vercel.app';
+const origin = 'https://parth-website-8csx.vercel.app';
 
 test('all seven case studies publish static titles, canonicals, structured data and share images', () => {
   const home = readFileSync(new URL('dist/index.html', root), 'utf8');
   assert.ok(home.includes('<link rel="canonical" href="' + origin + '/"'));
+  assert.ok(home.includes('<meta property="og:image" content="' + origin + '/assets/social-preview.png"'));
+  assert.equal(home.match(/name="twitter:card"/g)?.length, 1);
   const sitemap = readFileSync(new URL('dist/sitemap.xml', root), 'utf8');
   assert.ok(!sitemap.includes('?view=recruiter'));
   assert.equal(projects.length, 7);

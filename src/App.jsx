@@ -24,7 +24,7 @@ const LiquidPointer = lazy(() => import('./components/LiquidPointer'));
 const filters = [['all', 'All work'], ['ai', 'AI & ML'], ['data', 'Data & tools'], ['web', 'Full stack'], ['hardware', 'Embedded & EV']];
 const navSections = sections.filter(section => section.primary);
 const menuSections = sections.filter(section => section.id !== 'home');
-const sectionById = Object.fromEntries(sections.map((section, index) => [section.id, { ...section, number: String(index + 1).padStart(2, '0') }]));
+const sectionById = Object.fromEntries(sections.map(section => [section.id, section]));
 
 function subscribeMotion(callback) {
   const query = matchMedia('(prefers-reduced-motion: reduce)');
@@ -44,7 +44,6 @@ function Section({ id, className = '', children }) {
   const section = sectionById[id];
   return <section id={id} className={'studio-section page-section ' + className} aria-labelledby={id + '-title'}>
     <div className="section-heading">
-      <span aria-hidden="true">{section.number}</span>
       <h2 id={id + '-title'} tabIndex={-1}>{section.title}</h2>
     </div>
     {children}
@@ -189,7 +188,7 @@ export default function App() {
       </nav>
       <div className="header-controls">
         <a href={shortResume} download onClick={() => recordResume('short', 'header')} className="header-resume paper-link">Résumé ↓</a>
-        <button type="button" className="motion-switch" aria-label="Pause portfolio animations" aria-pressed={quiet} disabled={reduced} onClick={toggleMotion}>{quiet ? <Play size={17}/> : <Pause size={17}/>}</button>
+        <button type="button" className="motion-switch" aria-label="Pause portfolio animations" title={quiet ? 'Play animations' : 'Pause animations'} aria-pressed={quiet} disabled={reduced} onClick={toggleMotion}>{quiet ? <Play size={17}/> : <Pause size={17}/>}</button>
         <button type="button" className="menu-switch" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={dialogOpen && dialog?.kind === 'menu'} onClick={event => open({ kind: 'menu' }, event.currentTarget)}><Menu size={21}/><span>More</span></button>
         <button className="primary-button header-contact" type="button" onClick={event => open({ kind: 'contact' }, event.currentTarget)}>Contact</button>
       </div>

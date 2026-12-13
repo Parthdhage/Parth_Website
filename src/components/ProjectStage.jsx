@@ -1,4 +1,6 @@
 import { lazy, memo, Suspense, useRef, useState, useSyncExternalStore } from 'react';
+import { projectMedia } from '../projectMedia';
+import EvidenceImage from './EvidenceImage';
 import ProjectActions from './ProjectActions';
 
 const ProjectArtwork = lazy(() => import('./ProjectArtwork'));
@@ -21,7 +23,8 @@ function ProjectStage({ projects, all, selection, onSelect, quiet, onOpen }) {
       <div className="preview-heading"><h3 id="preview-title">{project.title}</h3><span>{project.status}</span></div>
       <p className="preview-summary">{project.summary}</p>
       <ProjectActions project={project}/>
-      <button type="button" className="paper-link" onClick={event => onOpen(project, event.currentTarget)}>Quick overview ↗</button>
+      <button type="button" className="paper-link" onClick={event => onOpen(project, event.currentTarget)}>Quick overview</button>
+      {projectMedia[project.id] && <EvidenceImage id={project.id} compact/>}
       <details className="preview-illustration" onToggle={event => setIllustrated(event.currentTarget.open ? project.id : null)}>
         <summary>Project illustration</summary>
         {illustrated === project.id && <Suspense fallback={<p role="status">Loading illustration…</p>}><ProjectArtwork project={project} quiet={quiet}/></Suspense>}

@@ -5,6 +5,7 @@ import './effects.css';
 import './projects.css';
 import './enhancements.css';
 import './readability.css';
+import './polish.css';
 import { focusDestination } from './navigation';
 import { startAnalytics } from './analytics';
 

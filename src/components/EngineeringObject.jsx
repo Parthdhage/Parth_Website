@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, RotateCcw, Move, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 
 const modes=[
-  {id:'nlp',label:'01 / NLP',title:'Language intelligence',copy:'Text → TF-IDF features → emotion classification. Explore my XGBoost text classifier.',href:'/projects/emotion',link:'Emotion detection',seed:2},
-  {id:'data',label:'02 / DATA',title:'AI-assisted analytics',copy:'CSV data → profiling → analytical functions. Natural-language function selection is in development.',href:'/projects/analyst',link:'AI data analyst',seed:4},
-  {id:'ml',label:'03 / ML',title:'Predictive modelling',copy:'Engineered features → regression model → prediction. Explore my Gradient Boosting GPA project.',href:'/projects/gpa',link:'GPA predictor',seed:6},
+  {id:'nlp',label:'Text',title:'Language intelligence',copy:'Text → TF-IDF features → emotion classification. Explore my XGBoost text classifier.',href:'/projects/emotion',link:'Emotion detection',seed:2},
+  {id:'data',label:'Data',title:'AI-assisted analytics',copy:'CSV data → profiling → analytical functions. Natural-language function selection is in development.',href:'/projects/analyst',link:'AI data analyst',seed:4},
+  {id:'ml',label:'Regression',title:'Predictive modelling',copy:'Engineered features → regression model → prediction. Explore my Gradient Boosting GPA project.',href:'/projects/gpa',link:'GPA predictor',seed:6},
 ];
 const stageNames=['Input','Features','Model','Output'];
 const counts=[5,9,9,5];
@@ -25,10 +25,12 @@ export default function EngineeringObject({quiet}){
   const [hovered,setHovered]=useState(null);
   const [running,setRunning]=useState(false);
   const [dragging,setDragging]=useState(false);
+  const [manual,setManual]=useState(false);
   const [hidden,setHidden]=useState(() => document.hidden);
   const still=quiet||hidden;
   const drag=useRef(null),frame=useRef(0),pending=useRef(null),timer=useRef(0);
   const displayedAngle = useRef(initial);
+  const orbitPhase = useRef(0);
   const lastFrame = useRef(0);
   const info=modes.find(m=>m.id===mode);
   const route=selectedRoute(info.seed);
@@ -70,6 +72,23 @@ export default function EngineeringObject({quiet}){
     stopRotation();
     setRunning(false);
   }, [still]);
+  useEffect(() => {
+    if (still || manual || running || hovered) return;
+    let frameId = 0;
+    let last;
+    function orbit(now) {
+      last ??= now;
+      if (now - last >= 15) {
+        orbitPhase.current += Math.min(now - last, 48) / 1900;
+        const phase = orbitPhase.current;
+        showAngle({ yaw: initial.yaw + Math.sin(phase) * .48, pitch: initial.pitch + Math.sin(phase * .8) * .15 });
+        last = now;
+      }
+      frameId = requestAnimationFrame(orbit);
+    }
+    frameId = requestAnimationFrame(orbit);
+    return () => cancelAnimationFrame(frameId);
+  }, [still, manual, running, hovered]);
   const paths = ['', '', ''];
   let routePath = '';
   let linkedPath = '';
@@ -113,6 +132,7 @@ export default function EngineeringObject({quiet}){
   }
   function down(e){
     if((e.pointerType==='mouse'&&e.button!==0)||!e.isPrimary)return;
+    setManual(true);
     stopRotation();
     drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,angle:displayedAngle.current,node:e.target.closest('[data-node]')?.dataset.node,moved:false};
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -133,6 +153,7 @@ export default function EngineeringObject({quiet}){
     if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
   }
   function rotate(dx,dy=0) {
+    setManual(true);
     stopRotation();
     const current = displayedAngle.current;
     showAngle({ yaw: current.yaw + dx, pitch: clamp(current.pitch + dy, -.65, .65) });
@@ -148,19 +169,23 @@ export default function EngineeringObject({quiet}){
     setRunning(true);timer.current=setTimeout(()=>{setRunning(false);setSelected('3-'+route[3]);},2350);
   }
   function selectMode(id){clearTimeout(timer.current);setMode(id);setRunning(false);setSelected(null);setHovered(null);}
-  function reset(){stopRotation();clearTimeout(timer.current);showAngle(initial);setRunning(false);setSelected(null);setHovered(null);}
+  function reset(){stopRotation();clearTimeout(timer.current);orbitPhase.current=0;showAngle(initial);setManual(false);setRunning(false);setSelected(null);setHovered(null);}
   const activeNode=nodes.find(n=>n.id===active);
   return <div className="engineering-object neural-object" data-still={still} data-dragging={dragging} data-running={running && !still} data-traced={traced}>
-    <div className="engineering-heading"><span>Illustrative neural network</span><span>Interactive diagram</span></div>
+    <div className="engineering-heading"><span>Interactive neural network</span></div>
     <div className="engineering-stage">
       <svg className="engineering-svg neural-svg" viewBox="0 0 520 310" role="img" aria-label="Interactive conceptual neural network. Drag or use arrow keys to rotate, select a node or send a signal." tabIndex={0}
         onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={()=>{drag.current=null;setDragging(false);}} onKeyDown={key}>
-        <defs><radialGradient id="neural-field"><stop stopColor="#32766b" stopOpacity=".35"/><stop offset="1" stopColor="#32766b" stopOpacity="0"/></radialGradient></defs>
-        <ellipse cx="260" cy="155" rx="253" ry="145" fill="url(#neural-field)"/>
+        <g className="neural-scales" fill="none" pointerEvents="none">
+          <ellipse cx="260" cy="155" rx="238" ry="133"/>
+          <ellipse cx="260" cy="155" rx="215" ry="118" strokeDasharray="2 6"/>
+          <path d="M260 15v16m0 248v16M15 155h16m458 0h16"/>
+        </g>
         {geometry.rings.map((d,i)=><path key={i} d={d} fill="#143e4545" stroke="#739f9e" strokeWidth=".7" strokeDasharray="3 5" opacity=".55" pointerEvents="none"/>)}
         {paths.map((path, band) => <path key={band} d={path} fill="none" className="neural-edge"
           opacity={[.11, .18, .26][band]} pointerEvents="none"/>)}
-        <path d={routePath} fill="none" className="neural-edge" data-route="true" pointerEvents="none"/>
+        <path d={routePath} pathLength="100" fill="none" className="neural-edge" data-route="true" pointerEvents="none"/>
+        <path d={routePath} pathLength="100" fill="none" className="neural-ambient" pointerEvents="none"/>
         <path d={linkedPath} fill="none" className="neural-edge" data-linked="true" pointerEvents="none"/>
         {signal.map(edge => <path key={edge.id} d={edge.path} pathLength="100" className="neural-pulse" fill="none"
           style={{ animationDelay: edge.a.layer * .55 + 's' }} pointerEvents="none"/>)}
@@ -181,7 +206,7 @@ export default function EngineeringObject({quiet}){
     <div className="engineering-controls" role="group" aria-label="AI and ML projects">
       {modes.map(m=><button type="button" key={m.id} aria-pressed={mode===m.id} onClick={()=>selectMode(m.id)}>{m.label}</button>)}
     </div>
-    <div className="engineering-info">
+    <div className="engineering-info" key={mode}>
       <div><h2>{info.title}</h2><p>{info.copy}</p><p className="neural-status" aria-live="polite">{running?'Signal propagating…':traced?'Signal reached the output along the highlighted path.':activeNode?stageNames[activeNode.layer]+' / Node '+(activeNode.i+1):'Send a signal to see the path from input to output.'}</p></div>
       <a href={info.href}>{info.link} <ArrowUpRight size={14} aria-hidden="true"/></a>
     </div>

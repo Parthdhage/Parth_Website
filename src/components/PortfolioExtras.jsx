@@ -12,12 +12,12 @@ const tools = [...new Set(data.projects.flatMap(project => project.tags))];
 
 export function FeaturedWork() {
   return <div className="featured-work">
-    <div className="enhance-cards featured-cards">{flagshipProjects.map(project =>
-      <article className="enhance-card featured-card" key={project.id}>
+    <div className="enhance-cards featured-cards">{flagshipProjects.map((project, index) =>
+      <article className="enhance-card featured-card" key={project.id} style={{ '--feature-index': index }}>
         <EvidenceImage id={project.id} compact fallback={project}/>
         <div className="featured-copy">
-          <p className="section-meta">{project.status}</p>
           <h3>{project.title}</h3>
+          <p className="section-meta">{project.status}</p>
           <p>{flagshipOutcomes[project.id]}</p>
           <ul className="featured-technologies" aria-label="Technologies">
             {project.tags.slice(0, 3).map(tag => <li key={tag}>{tag}</li>)}
