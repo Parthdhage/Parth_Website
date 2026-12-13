@@ -197,3 +197,79 @@ pre code { white-space: inherit; overflow-wrap: inherit; }
 }
 @keyframes draw-line { from { transform: scaleX(.15); } }
 @keyframes feature-window { from { clip-path: inset(0 0 28% 0 round 10px); } to { clip-path: inset(0); } }
+
+.work-hero {
+  min-height: 0;
+  padding-block: clamp(100px, 13vh, 136px) clamp(28px, 4vw, 60px);
+  padding-inline: var(--gutter);
+}
+
+.work-hero .hero-layout {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 20px clamp(28px, 5vw, 78px);
+  align-items: start;
+}
+
+.work-hero h1 {
+  grid-column: 1 / -1;
+  font: 650 clamp(2.1rem, 5vw, 4.6rem)/1 var(--font-display);
+  letter-spacing: -.06em;
+}
+
+.lead-project h2 { font-size: 15px; font-weight: 600; color: var(--mute); margin-bottom: 10px; }
+.lead-project .featured-card h3 { font-size: clamp(1.7rem, 4.2vw, 3.4rem); letter-spacing: -.055em; }
+.lead-project .featured-card .evidence-image img { aspect-ratio: 2 / 1; }
+.lead-project .featured-copy { gap: 8px; }
+.featured-evidence { display: block; order: -1; }
+.featured-card .evidence-image img { border-bottom: 0; }
+.featured-card .evidence-image img[src*="varcas-workshop"] { object-fit: cover; object-position: center 62%; }
+.work-hero .hero-copy { align-self: center; }
+.work-hero .hero-role { font-size: clamp(1.25rem, 3vw, 2.25rem); margin-top: 0; }
+.work-hero .hero-description { max-width: 37ch; }
+.work-hero .hero-actions { display: flex; flex-wrap: wrap; }
+.work-hero .hero-actions a { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
+.hero-lab-link { text-transform: none; margin-top: 6px; font-size: 15px; }
+#selected { padding-top: clamp(24px, 5vw, 62px); }
+#selected .featured-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.lab-intro { margin-bottom: 18px; max-width: 60ch; }
+.lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(18px, 4vw, 44px);
+}
+.lab-network { min-height: 420px; min-width: 0; }
+.lab-tools { min-width: 0; }
+.lab-tools h3 { font: 650 clamp(1.2rem, 3vw, 1.65rem)/1.2 var(--font-display); }
+.lab-tools > p { margin-top: 8px; }
+.lab-tools > a { font-size: 15px; text-transform: none; }
+
+.case-header > p:first-of-type { font-size: clamp(1rem, 2vw, 1.18rem); color: var(--mute); max-width: 65ch; margin-bottom: 16px; }
+.case-context dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 22px;
+  margin-block: 12px;
+}
+.case-context dt { font-weight: 650; margin-bottom: 3px; }
+.case-context dd { color: var(--mute); }
+.case-outcome {
+  grid-column: 1 / -1;
+  padding: 13px 16px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--dark));
+  border-radius: 8px;
+}
+.case-outcome dt { color: var(--accent); }
+.case-page #implementation > p + p { margin-top: 8px; }
+
+@media (max-width: 760px) {
+  .work-hero .hero-layout, .lab-grid, .case-context dl { grid-template-columns: minmax(0, 1fr); }
+  .work-hero .hero-layout { gap: 15px; }
+  .work-hero .hero-copy { padding-block: 6px; }
+  .work-hero .hero-actions { margin-top: 14px; }
+  .lab-network { min-height: 340px; }
+}
+@media (max-width: 620px) {
+  #selected .featured-cards { grid-template-columns: minmax(0, 1fr); }
+  .lead-project .featured-card .evidence-image img { aspect-ratio: 16 / 10; }
+}

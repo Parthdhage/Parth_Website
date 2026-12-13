@@ -6,7 +6,7 @@ import ProjectActions from './ProjectActions';
 import EvidenceImage from './EvidenceImage';
 import AnalystExample from './AnalystExample';
 import data from '../data.json';
-import { caseUrl, challenges } from '../portfolio';
+import { caseUrl, challenges, projectContext } from '../portfolio';
 import confusion from '../emotionEvaluation.json';
 import gpaEvaluation from '../gpaEvaluation.json';
 
@@ -113,6 +113,7 @@ export default function CaseStudy({ id }) {
   const nav = useRef(null);
   const quiet = useSyncExternalStore(subscribe, reduced, () => true) || manuallyPaused();
   const project = data.projects.find(item => item.id === id);
+  const context = projectContext[id];
   useEffect(() => {
     if (project) {
       document.title = project.title + ' | Parth Dhage';
@@ -135,16 +136,27 @@ export default function CaseStudy({ id }) {
 
   return <main className="case-page" id="main" data-motion={quiet ? 'paused' : 'playing'}>
     <a className="skip-link" href="#case-content">Skip to case study</a><PrintAtmosphere quiet={quiet}/>
-    <nav ref={nav} className="case-nav case-bar" aria-label="Project navigation"><a href="/#all-projects">← All projects</a><a href="/">Parth Dhage</a></nav>
+    <nav ref={nav} className="case-nav case-bar" aria-label="Project navigation"><a href="/#work">← Selected work</a><a href="/">Parth Dhage</a></nav>
     <header className="case-header" id="case-content">
-      <p className="enhance-label">{project.category} · {project.status}</p>
       <h1>{project.title}</h1>
       <p>{project.summary}</p>
       <ProjectActions project={project} placement="case"/>
     </header>
+    <section className="case-context enhance-panel" aria-labelledby="context-title">
+      <h2 id="context-title">Project context</h2>
+      <dl>
+        <div><dt>Team and role</dt><dd>{context.who}</dd></div>
+        <div><dt>When</dt><dd>{context.when}</dd></div>
+        <div><dt>Where</dt><dd>{context.where}</dd></div>
+        <div><dt>Why</dt><dd>{context.why}</dd></div>
+        <div className="case-outcome"><dt>Outcome</dt><dd>{context.outcome}</dd></div>
+      </dl>
+      {id === 'ebaja' && <a className="paper-link" href="/#ebaja-battery-title">See the powertrain research and recognition</a>}
+      {id === 'agri' && <a className="paper-link" href="/#agrihandshake-title">Read about the companion research</a>}
+    </section>
+    {['emotion', 'analyst', 'axlemetry', 'ebaja'].includes(id) && <div className="enhance-panel"><EvidenceImage id={id}/></div>}
     {id === 'emotion' && <section className="enhance-panel" id="try-it"><h2>Try the emotion classifier</h2><EmotionDemo /></section>}
     {id === 'analyst' && <AnalystExample/>}
-    {['emotion', 'analyst', 'axlemetry'].includes(id) && <div className="enhance-panel"><EvidenceImage id={id}/></div>}
     {clips[id] && <section className="enhance-panel" id="recording">
       <h2>Recorded project preview</h2>
       <figure>
@@ -155,16 +167,15 @@ export default function CaseStudy({ id }) {
         <figcaption>{clips[id]}</figcaption>
       </figure>
     </section>}
-    {id === 'ebaja' && <figure className="enhance-panel hardware-preview">
+    {id === 'ebaja' && <figure className="enhance-panel hardware-preview" id="vehicle">
       <img src="/assets/varcas-vehicle-v1.webp" loading="lazy" alt="3D render of the Team VARCAS eBAJA vehicle" />
       <figcaption>Team VARCAS eBAJA vehicle design</figcaption>
     </figure>}
-    <div className="case-grid">
-      <section className="enhance-panel"><h2>Problem</h2><p>{project.description}</p></section>
-      <section className="enhance-panel"><h2>My contribution</h2><p>{project.contribution}</p></section>
-    </div>
     <section className="enhance-panel"><h2>Architecture</h2><InteractiveDetails label="Explore the architecture" render={() => <ArchitectureBoard quiet={quiet} initialScene={scene[id]}/>}/></section>
-    <section className="enhance-panel" id="implementation"><h2>Implementation</h2><p>{id === 'axlemetry' ? project.summary : project.contribution}</p><InteractiveDetails label="Walk through the implementation" render={() => <ProjectWalkthrough project={project} quiet={quiet}/>}/></section>
+    <section className="enhance-panel" id="implementation"><h2>Implementation</h2>
+      {project.details.map(detail => <p key={detail}>{detail}</p>)}
+      <InteractiveDetails label="Walk through the implementation" render={() => <ProjectWalkthrough project={project} quiet={quiet}/>}/>
+    </section>
     <section className="enhance-panel"><h2>Challenges</h2><p>{challenges[id]}</p></section>
     <section className="enhance-panel" id="results">
       <h2>Results & status</h2>
@@ -174,7 +185,9 @@ export default function CaseStudy({ id }) {
       {id === 'emotion' ? <section id="validation-matrix"><h3>Validation confusion matrix</h3><ModelResults id={id}/></section> : <ModelResults id={id}/>}
       <p>{project.statusDetail}</p>
     </section>
-    <nav className="case-nav case-list" aria-label="More case studies">{data.projects.filter(item => item.id !== id).map(item =>
-      <a key={item.id} href={caseUrl(item.id)}>{item.title} ↗</a>)}</nav>
+    <nav className="case-nav case-list" aria-label="Related projects">{context.related.map(relatedId => {
+      const related = data.projects.find(item => item.id === relatedId);
+      return <a key={relatedId} href={caseUrl(relatedId)}>{related.title}</a>;
+    })}<a href="/#all-projects">Project archive</a></nav>
   </main>;
 }

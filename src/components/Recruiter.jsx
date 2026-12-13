@@ -12,12 +12,12 @@ export default function Recruiter() {
       <div className="project-actions">
         <a className="primary-button" href={shortResume} download onClick={() => recordResume('short', 'recruiter')}>Download one-page résumé</a>
         <a className="subtle-button" href={'mailto:' + email}>{email}</a>
-        <a className="subtle-button" href={linkedIn}>LinkedIn</a>
+        <a className="subtle-button" href={linkedIn} target="_blank" rel="noopener noreferrer">LinkedIn</a>
       </div>
     </header>
-    <section><h2>Featured projects</h2><ul>
+    <section><h2>Selected work</h2><ul>
       {flagshipProjects.map(project => <li key={project.id}><a href={caseUrl(project.id)}>{project.title}</a><p>{flagshipOutcomes[project.id]}</p></li>)}
-    </ul><a href="/#all-projects">Browse all {data.projects.length} projects</a></section>
+    </ul><a href="/#all-projects">Browse the project archive</a></section>
     <section><h2>Technical skills</h2><dl>
       {data.skills.map(group => <div key={group.title}><dt>{group.title}</dt><dd>{group.items.join(', ')}</dd></div>)}
     </dl></section>

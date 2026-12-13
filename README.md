@@ -8,7 +8,7 @@ Use Node.js 22.12 or later. Install dependencies with `npm ci`, then start the d
 
 Run `npm run check` to build and verify the résumé PDFs, project actions, case-study metadata and analytics allowlist. Run `npm run build` for a production build and `npm run preview` to inspect it. Vercel builds with Vite and serves the `dist` directory.
 
-The build generates a static HTML entry and social metadata for each `/projects/:id` case study. The canonical URL and sitemap use `https://parth-website-tau.vercel.app`.
+The build generates a static HTML entry and social metadata for each `/projects/:id` case study. The canonical URL and sitemap use `https://parth-website-8csx.vercel.app`.
 
 The shareable recruiter view is `/?view=recruiter`. It has a print layout and uses the same project data as the homepage. The homepage keeps the existing section anchors and provides `#all-projects` for the full index and `#credentials` for certifications.
 
@@ -27,21 +27,11 @@ Scrolling uses native browser input. The printed name reveal runs once on entry.
 
 ## Content
 
-The seven projects appear in the following order.
+Axlemetry leads the homepage. Emotion Detection and the eBAJA Vehicle Electrical System round out the selected work across applied Python, machine learning, and engineering. The filterable archive retains all seven case-study URLs. The Lab holds the interactive network, the analyst's sample FastAPI response, and the developer terminal.
 
-1. Emotion Detection
-2. AI-Based Data Analyst
-3. Agri-Handshake
-4. Student Performance Predictor
-5. Axlemetry
-6. Team VARCAS Website
-7. eBAJA Vehicle Electrical System
+Use `flagshipIds` and `projectContext` in `src/portfolio.js` to maintain the selection and each project's role, dates, setting, purpose, and outcome. Update `src/data.json` and `src/projectMedia.js` when new evidence is available. Confirm that public demos work in a signed-out browser and keep any access requirements visible. Axlemetry links to a recording and source because the Streamlit deployment required sign-in during review.
 
-The index shows all seven titles together. Visitors can filter by discipline and inspect one project at a time. Each project retains its full summary, implementation details, evaluation context, and status.
-
-Emotion Detection, AI-Based Data Analyst and Axlemetry are featured. The analyst’s CSV example shows a verified local FastAPI response excerpt on synthetic data. Axlemetry’s case study links to its recorded demonstration and source. Its Streamlit URL returned a sign-in redirect during review. The Emotion Detection demo lazily loads a JSON export of the original fitted TF-IDF vectorizer and XGBoost trees. The browser predicts locally and supports pinning a prediction to compare all six label scores. Its validation confusion matrix uses the original project's 2,000 validation rows. The GPA case study compares the two reported regressors and includes the notebook's Random Forest prediction chart.
-
-Team VARCAS experience covers March 2025 through March 2026. The six credentials link to their supplied verification pages. The Avishkar competition appears as a separate milestone.
+The research section credits the authors and includes the 2026 MathWorks eBAJA Challenge simulation shortlist. Keep published recognition tied to its source.
 
 The hero opens a résumé preview that switches between both versions and provides direct PDF links. The header résumé link serves the one-page `assets/Parth_Dhage_Resume.pdf`. Both versions are available in the footer.
 

@@ -16,4 +16,10 @@ export const projectMedia = {
     caption: 'Recorded Axlemetry calculation showing battery state of charge (%) over time (s).',
     width: 800, height: 500,
   },
+  ebaja: {
+    src: '/assets/varcas-workshop.jpg',
+    alt: 'Team VARCAS members work at test benches and assemble a frame in the college workshop.',
+    caption: 'Team VARCAS workshop at K. J. College of Engineering and Management Research, Pune.',
+    width: 1600, height: 1200,
+  },
 };

@@ -14,6 +14,7 @@ export default function CommandPalette({ jump, open }) {
     if (!result) return;
     if (result.dialog) open(result.dialog);
     else if (result.href.startsWith('#')) jump(result.href);
+    else if (result.href.startsWith('https://')) window.open(result.href, '_blank', 'noopener,noreferrer');
     else location.assign(result.href);
   }
 

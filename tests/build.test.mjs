@@ -57,7 +57,7 @@ test('project actions link to known destinations with matching labels', () => {
         if (href.startsWith('/')) {
           const [route, anchor] = href.split('#');
           assert.ok(routes.has(route));
-          if (anchor) assert.ok(['try-it', 'api-example', 'recording'].includes(anchor));
+          if (anchor) assert.ok(['try-it', 'api-example', 'recording', 'vehicle'].includes(anchor));
         } else {
           assert.equal(new URL(href).protocol, 'https:');
         }

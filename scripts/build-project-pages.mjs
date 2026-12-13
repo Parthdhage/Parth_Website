@@ -40,9 +40,9 @@ for (const project of projects) {
   const title = escape(project.title + ' | Parth Dhage');
   const description = escape(project.description);
   const media = projectMedia[project.id];
-  const photo = media ? '/assets/projects/' + project.id + '/share.png' : '/assets/social-preview.png';
+  const photo = media && !media.src ? '/assets/projects/' + project.id + '/share.png' : '/assets/social-preview.png';
   const image = origin + photo;
-  const alt = escape(media ? project.title + ' — ' + media.caption : 'Parth Dhage — Software, machine learning and data');
+  const alt = escape(media && !media.src ? project.title + ' — ' + media.caption : 'Parth Dhage — Software, machine learning and data');
   const source = sourceAction(project);
   const html = original
     .replace(/<title>.*?<\/title>/, () => '<title>' + title + '</title>')
@@ -53,7 +53,7 @@ for (const project of projects) {
     .replace(/(<meta (?:property="og:image:alt"|name="twitter:image:alt") content=")[^"]*/g, (_, prefix) => prefix + alt)
     .replace(/<noscript>[\s\S]*?<\/noscript>/, () =>
       '<noscript><style>.portfolio-loading{display:none}</style><main><h1>' + escape(project.title)
-      + '</h1><p>' + description + '</p>' + (source ? '<a href="' + escape(source.href) + '">' + escape(source.label) + '</a>' : '')
+      + '</h1><p>' + description + '</p>' + (source ? '<a href="' + escape(source.href) + '" target="_blank" rel="noopener noreferrer">' + escape(source.label) + '</a>' : '')
       + '<p><a href="/#all-projects">All projects</a></p></main></noscript>');
   const work = {
     '@type': 'CreativeWork',

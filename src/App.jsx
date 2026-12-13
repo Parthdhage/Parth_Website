@@ -4,11 +4,10 @@ import data from './data.json';
 import { email, linkedIn, masterResume, sections, shortResume } from './portfolio';
 import { focusDestination } from './navigation';
 import { recordResume } from './analytics';
-import { Achievements, BuildingNow, DeveloperTerminal, FeaturedWork, GitHubActivity, Toolkit } from './components/PortfolioExtras';
+import { Achievements, DeveloperTerminal, FeaturedWork, Toolkit } from './components/PortfolioExtras';
 import Hero from './components/Hero';
 import LiquidText from './components/LiquidText';
 import { portrait } from './profile';
-import ResultsStrip from './components/ResultsStrip';
 import ProjectStage from './components/ProjectStage';
 import CapabilityList from './components/CapabilityList';
 import Research from './components/Research';
@@ -16,10 +15,8 @@ import Research from './components/Research';
 const DetailDialog = lazy(() => import('./components/DetailDialog'));
 const PortfolioDialogContent = lazy(() => import('./components/PortfolioDialogContent'));
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
-const InkField = lazy(() => import('./components/InkField'));
+const EngineeringObject = lazy(() => import('./components/EngineeringObject'));
 const PrintAtmosphere = lazy(() => import('./components/PrintAtmosphere'));
-const MaterialMotion = lazy(() => import('./components/MaterialMotion'));
-const LiquidPointer = lazy(() => import('./components/LiquidPointer'));
 
 const filters = [['all', 'All work'], ['ai', 'AI & ML'], ['data', 'Data & tools'], ['web', 'Full stack'], ['hardware', 'Embedded & EV']];
 const navSections = sections.filter(section => section.primary);
@@ -58,6 +55,23 @@ function Experience({ item }) {
     <p>{item.description}</p>
     {!!item.tags.length && <details><summary>Technologies</summary><p className="tool-list">{item.tags.join(' · ')}</p></details>}
   </article>;
+}
+
+function LabNetwork({ quiet }) {
+  const root = useRef(null);
+  const [visible, setVisible] = useState(false);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      setVisible(entry.isIntersecting);
+      if (entry.isIntersecting) setSeen(true);
+    });
+    observer.observe(root.current);
+    return () => observer.disconnect();
+  }, []);
+  return <div className="lab-network" ref={root}>
+    {seen && <Suspense fallback={<p role="status">Loading neural network…</p>}><EngineeringObject quiet={quiet || !visible}/></Suspense>}
+  </div>;
 }
 
 const dialogTitles = {
@@ -176,10 +190,7 @@ export default function App() {
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
     {effectsReady && !reduced && <Suspense fallback={null}>
-      <InkField quiet={quiet} suspended={dialogOpen}/>
       <PrintAtmosphere quiet={quiet || dialogOpen}/>
-      <MaterialMotion quiet={quiet || dialogOpen}/>
-      <LiquidPointer quiet={quiet || dialogOpen}/>
     </Suspense>}
     <header ref={header} className="site-header portfolio-header">
       <a href="#home" className="brand-name" aria-label="Parth Dhage home">PARTH DHAGE</a>
@@ -195,21 +206,12 @@ export default function App() {
       <span className="header-progress" aria-hidden="true"/>
     </header>
     <main id="main" ref={main} tabIndex={-1}>
-      <Hero quiet={quiet || dialogOpen} onResume={event => open({ kind: 'resume' }, event.currentTarget)}/>
-      <ResultsStrip/>
-      <Section id="work"><FeaturedWork/></Section>
-      <Section id="capabilities" className="section-surface">
-        <CapabilityList onOpen={openProject}/>
-        <Toolkit/>
-        <DeveloperTerminal/>
-        <details className="enhance-panel disclosure-panel">
-          <summary>Development updates and GitHub activity</summary>
-          <BuildingNow/><GitHubActivity quiet={quiet || dialogOpen}/>
-        </details>
-      </Section>
+      <Hero onResume={event => open({ kind: 'resume' }, event.currentTarget)}/>
+      <Section id="selected"><FeaturedWork/></Section>
       <Section id="experience" className="section-surface">
         <div className="portfolio-experience">{data.experience.filter(item => item.id !== 'experience-2').map(item => <Experience key={item.id} item={item}/>)}</div>
       </Section>
+      <Section id="research" className="section-bordered"><Research/></Section>
       <Section id="all-projects">
         <div className="work-toolbar">
           <div className="project-filters" role="group" aria-label="Filter projects">
@@ -218,14 +220,16 @@ export default function App() {
           <p className="work-count" role="status">{matching.length} of {data.projects.length} projects</p>
         </div>
         <ProjectStage projects={matching} all={data.projects} selection={selection} onSelect={setSelection} quiet={quiet || dialogOpen} onOpen={openProject}/>
-        <a className="paper-link" href="https://github.com/Parthdhage?tab=repositories">All GitHub repositories ↗</a>
       </Section>
-      <Section id="research" className="section-bordered"><Research/></Section>
+      <Section id="capabilities" className="section-surface">
+        <CapabilityList onOpen={openProject}/>
+        <Toolkit/>
+      </Section>
       <Section id="about" className="section-bordered">
         <div className="about-grid">
           <div className="about-copy">
-            <p>I’m Parth, a computer engineering graduate from Pune. I build Python applications, machine learning models and data tools.</p>
-            <p>I worked on electrical controls for the Team VARCAS eBAJA vehicle and built the team website. Axlemetry brought our engineering calculations into one Python app.</p>
+            <p>I’m a computer engineering graduate based in Pune. I build Python tools for people who work with data, from text classification and CSV analysis to vehicle calculations.</p>
+            <p>Working with Team VARCAS taught me how software fits into a workshop. I helped integrate and test electrical controls on the vehicle, then built Axlemetry to carry measurements and units from one calculation to the next. I’m interested in building more tools that make technical work easier to check and repeat.</p>
             <h3>Education</h3>
             <p>{data.experience[2].title} · {data.experience[2].organization}<br/>2022–2026 · 8.0 / 10 CGPA</p>
             <button className="paper-link" type="button" onClick={event => open({ kind: 'profile' }, event.currentTarget)}>View full profile ↗</button>
@@ -235,16 +239,27 @@ export default function App() {
           </figure>
         </div>
       </Section>
+      <Section id="lab" className="section-surface">
+        <p className="lab-intro">Try a neural-network illustration and explore how I’m building a CSV profiling service.</p>
+        <div className="lab-grid">
+          <LabNetwork quiet={quiet || dialogOpen}/>
+          <div className="lab-tools">
+            <h3>AI-Based Data Analyst</h3>
+            <p>In development. See what the FastAPI service returns when it profiles a sample CSV with a missing value.</p>
+            <a className="paper-link" href="/projects/analyst#api-example">Inspect the API example</a>
+            <DeveloperTerminal/>
+          </div>
+        </div>
+      </Section>
       <Section id="credentials" className="section-bordered">
         <p>{data.credentials.length} Google Cloud and AWS credentials across cloud foundations, machine learning APIs and generative AI.</p>
         <Achievements/>
-        <div className="credential-milestone"><h3>Avishkar Zonal Level Competition</h3><p>Represented my college at the research and innovation event.</p></div>
       </Section>
       <Section id="contact" className="section-surface">
         <p>I’m interested in Python, machine learning and full-stack roles. Email me to discuss an opportunity or project.</p>
         <div className="project-actions contact-actions">
           <button type="button" className="primary-button" onClick={event => open({ kind: 'contact' }, event.currentTarget)}>Write a message</button>
-          <a className="subtle-button" href={linkedIn}>LinkedIn ↗</a>
+          <a className="subtle-button" href={linkedIn} target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
         <div className="contact-address">
           <a href={'mailto:' + email}>{email}</a>
@@ -256,7 +271,7 @@ export default function App() {
     <footer className="site-footer portfolio-footer">
       <div className="footer-top">
         <div><span className="micro">Explore</span>{menuSections.map(({ id, label }) => <a key={id} href={'#' + id}>{label}</a>)}</div>
-        <div><span className="micro">Links</span><a href="https://github.com/Parthdhage">GitHub ↗</a><a href={linkedIn}>LinkedIn ↗</a><a href={shortResume} download onClick={() => recordResume('short', 'footer')}>One-page résumé ↓</a><a href={masterResume} download onClick={() => recordResume('full', 'footer')}>Full résumé & credentials ↓</a><a href="/?view=recruiter">Recruiter view ↗</a></div>
+        <div><span className="micro">Links</span><a href="https://github.com/Parthdhage" target="_blank" rel="noopener noreferrer">GitHub</a><a href={shortResume} download onClick={() => recordResume('short', 'footer')}>One-page résumé ↓</a><a href={masterResume} download onClick={() => recordResume('full', 'footer')}>Full résumé & credentials ↓</a><a href="/?view=recruiter">Recruiter view</a></div>
         <p>Parth Dhage<br/>Pune, India</p>
       </div>
       <LiquidText quiet={quiet} as="div" className="footer-wordmark">PARTH DHAGE</LiquidText>
