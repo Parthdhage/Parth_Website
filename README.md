@@ -72,3 +72,7 @@ Stable JSON and PDF assets revalidate on each visit. Hashed scripts, styles and 
 The one-page and full résumé now have separate published URLs, and build checks guard against omitting either PDF. Student Performance Predictor numbers now describe the shared pipeline on the original 0–4 GPA scale; the earlier notebook chart is labelled historical. Emotion validation and test accuracy are identified separately.
 
 See [change explanation](docs/CHANGES.md). Existing screenshots/clips may show earlier UI states; they are demonstrations, not evidence of a currently hosted ML backend.
+
+## Deployment checklist
+
+Before each public release: run `npm run check`, review the published PDFs for private identifiers and credentials that should not be public, manually test mobile navigation and keyboard/focus behavior, and confirm EmailJS restricts allowed origins and recipients. Client-side honeypots and throttling are not server-side rate limits. For a public production contact endpoint, add backend abuse controls; the existing email draft fallback remains available.
