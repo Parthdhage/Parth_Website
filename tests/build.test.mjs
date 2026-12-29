@@ -74,3 +74,11 @@ test('optional measurement only includes allowed events and properties', () => {
   assert.deepEqual(eventProperties('contact_accepted', { email: 'test@example.com' }), {});
   assert.deepEqual(eventProperties('resume_click', { version: 'full', placement: 'preview' }), { version: 'full', placement: 'preview' });
 });
+
+test('contact form preserves the direct email fallback and bounded input', () => {
+  const source = readFileSync(new URL('src/components/ContactForm.jsx', root), 'utf8');
+  assert.ok(source.includes('mailto:'));
+  assert.ok(source.includes('maxLength={5000}'));
+  assert.ok(source.includes('inFlight.current'));
+  assert.ok(source.includes('aria-live="polite"'));
+});
